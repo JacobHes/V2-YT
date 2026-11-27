@@ -403,7 +403,26 @@ body.lab .sub-row > div:nth-child(2) > div:nth-child(2) {
 }
 body.lab .sub-row > div:nth-child(2) > div:nth-child(3) { font-size: 11px !important; }
 
-/* Personal / Business: a typed label in a box that flips on tap. */
+/* Business / Personal under the monthly burn: two figures side by side. */
+body.lab .subs-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 6px; }
+body.lab .subs-split:empty { display: none; }
+body.lab .subs-split-cell { min-width: 0; padding: 10px 12px; border: 1px solid var(--lab-rule-faint); background: var(--lab-sheet-2); }
+body.lab .subs-split-label { font-family: var(--lab-type); font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--lab-ink-dim); }
+body.lab .subs-split-val { margin-top: 4px; font-family: var(--lab-display); font-size: 20px; font-weight: 700; color: var(--lab-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.lab .subs-split-sub { margin-top: 2px; font-size: 11px; line-height: 1.4; color: var(--lab-ink-dim); }
+/* On a phone the two figures stack, so a long amount never clips. */
+@media (max-width: 480px) {
+  body.lab .subs-split { grid-template-columns: 1fr; gap: 8px; }
+}
+
+/* Group heads (Business, Personal) on a double rule; sub-heads inside Personal. */
+body.lab .subs-group-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 22px 0 0; padding-bottom: 6px; border-bottom: 3px double var(--lab-rule); }
+body.lab .subs-group-head:first-child { margin-top: 10px; }
+body.lab .subs-group-name { font-family: var(--lab-display); font-size: 13px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--lab-ink); }
+body.lab .subs-group-sum { font-family: var(--lab-display); font-size: 14px; font-weight: 700; color: var(--lab-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+body.lab .subs-sub-head { display: flex; justify-content: space-between; gap: 10px; margin: 14px 0 0; padding: 4px 0; border-bottom: 1px solid var(--lab-rule-faint); font-family: var(--lab-type); font-size: 10.5px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--lab-ink-dim); }
+
+/* Personal / Housing / Business: a typed label in a box that cycles on tap. */
 body.lab [data-sub-kind] {
   min-height: 40px;
   padding: 0 10px !important;

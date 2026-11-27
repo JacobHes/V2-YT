@@ -1737,7 +1737,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 <!-- ===== ACTIVE SUBSCRIPTIONS ===== -->
 <div class="section" data-section="subs">
   <div class="section-title">
-    <span class="section-title-text">ACTIVE SUBSCRIPTIONS</span>
+    <span class="section-title-text">SUBSCRIPTIONS &amp; BILLS</span>
   </div>
   <div class="card" style="background:linear-gradient(135deg, rgba(83,74,183,0.07), rgba(216,90,48,0.05));border:1px solid rgba(83,74,183,0.20)">
     <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:12px">
@@ -1748,6 +1748,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
       </div>
       <div id="subsCount" style="font-size:11px;color:var(--text-tertiary)"></div>
     </div>
+    <div id="subsSplit" class="subs-split"></div>
     <div id="subsList"></div>
     <div class="empty-state" id="subsEmpty">No subscriptions yet</div>
     <div class="quick-add" style="flex-wrap:wrap;gap:6px">
@@ -1771,8 +1772,9 @@ input[type="date"]::-webkit-calendar-picker-indicator {
       <select id="subFromCat" title="Which net worth account to deduct from" style="padding:6px 10px;border:0.5px solid var(--border);border-radius:var(--radius-md);font-size:12px;font-family:inherit;background:var(--bg-card);color:var(--text-primary);min-width:130px">
         <option value="">No accounts yet</option>
       </select>
-      <select id="subKind" title="Personal or business" style="padding:6px 10px;border:0.5px solid var(--border);border-radius:var(--radius-md);font-size:12px;font-family:inherit;background:var(--bg-card);color:var(--text-primary);max-width:110px">
+      <select id="subKind" title="Business, personal, or housing (rent and household bills)" style="padding:6px 10px;border:0.5px solid var(--border);border-radius:var(--radius-md);font-size:12px;font-family:inherit;background:var(--bg-card);color:var(--text-primary);max-width:110px">
         <option value="personal">Personal</option>
+        <option value="home">Housing</option>
         <option value="business">Business</option>
       </select>
       <label class="sub-auto-toggle" title="Auto-deduct from the linked account on each renewal">
@@ -1999,6 +2001,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   const netWorthBreakdown = document.getElementById('netWorthBreakdown');
 
   let exchangeRates = { CHF: 1, USD: 1, EUR: 1, GBP: 1, CZK: 1 };
+  let ratesLoaded = false;   // true once real rates replace the 1:1 placeholders
   async function loadExchangeRates() {
     try {
       const res = await fetch('https://open.er-api.com/v6/latest/CHF');
@@ -2011,6 +2014,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
           GBP: data.rates.GBP || 1,
           CZK: data.rates.CZK || 1
         };
+        ratesLoaded = true;
         renderAllNetWorth();
         if (typeof renderSubs === 'function') renderSubs();
       }
@@ -2021,7 +2025,9 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   function fmtMoney(amountCHF) {
     const symbol = currencyEl ? currencyEl.value : 'CHF';
     const rate = exchangeRates[symbol] || 1;
-    const num = (Number(amountCHF) || 0) * rate;
+    // Round to the cent first: a CZK bill converted to CHF and back comes out
+    // as 498.9999… and used to print as 499.00.
+    const num = Math.round((Number(amountCHF) || 0) * rate * 100) / 100;
     return symbol + ' ' + num.toLocaleString('en-US', { minimumFractionDigits: num % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 });
   }
 
@@ -2505,8 +2511,23 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   const subAmount = document.getElementById('subAmount');
   const subPeriod = document.getElementById('subPeriod');
 
+  // What a payment costs now in CHF (the page's internal unit), worked out
+  // from what is actually billed: the amount and currency as entered. The
+  // stored `amount` is that bill converted at the rate of the day it was
+  // entered, so reading it back at today's rate drifted (a 32 000 Kč rent
+  // showed as 32 382 Kč). Falls back to `amount` for items with no entered
+  // price, and until the real rates have loaded.
+  function subCHF(item) {
+    const amt = Number(item.entered_amount), ccy = item.entered_currency;
+    if (item.entered_amount != null && isFinite(amt) && ccy) {
+      if (ccy === 'CHF') return amt;
+      const rate = exchangeRates[ccy];
+      if (ratesLoaded && rate) return amt / rate;
+    }
+    return Number(item.amount) || 0;
+  }
   function monthlyEquivalent(item) {
-    const a = Number(item.amount) || 0;
+    const a = subCHF(item);
     if (item.period === 'yearly') return a / 12;
     if (item.period === 'quarterly') return a / 3;
     if (item.period === '4weeks') return a * 4.345 / 4;   // every 28 days
@@ -2541,8 +2562,15 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     return prefix + dateLabel;
   }
 
+  // A payment's kind: 'business', 'home' (housing: rent, electricity,
+  // internet and other household bills, counted as personal) or 'personal'
+  // (also anything older without a kind).
+  const SUB_KIND_LABEL = { business: 'Business', home: 'Housing', personal: 'Personal' };
+  function subKindOf(s) { return s && s.kind === 'business' ? 'business' : (s && s.kind === 'home' ? 'home' : 'personal'); }
+
   function renderSubs() {
     if (!subsList) return;
+    const subsSplitEl = document.getElementById('subsSplit');
     // Auto-deduct any matured renewals before painting, but only once the
     // first cloud merge is in (never at parse time or from the exchange-rate
     // callback before it): a stale local copy could deduct a bill twice.
@@ -2556,34 +2584,56 @@ input[type="date"]::-webkit-calendar-picker-indicator {
       subsTotal.innerHTML = fmtMoney(0) + ' <span style="font-size:13px;color:var(--text-tertiary);font-weight:500">/ mo</span>';
       subsYearly.textContent = '';
       subsCount.textContent = '';
+      if (subsSplitEl) subsSplitEl.innerHTML = '';
       return;
     }
     subsEmpty.style.display = 'none';
     let monthly = 0;
-    // Split into Personal and Business groups, each with its own subtotal.
-    const gTot = { personal: 0, business: 0 };
-    items.forEach(s => { gTot[(s.kind === 'business') ? 'business' : 'personal'] += monthlyEquivalent(s); });
+    // Three kinds: business, personal, and housing (rent and household bills),
+    // which counts as personal. Business comes first, then Personal with
+    // Housing on top; each group and sub-group carries its monthly subtotal,
+    // and inside a kind the biggest payment comes first.
+    const kTot = { business: 0, home: 0, personal: 0 };
+    items.forEach(s => { kTot[subKindOf(s)] += monthlyEquivalent(s); });
+    const personalTot = kTot.home + kTot.personal;
+    const hasHome = items.some(s => subKindOf(s) === 'home');
+    const RANK = { business: 0, home: 1, personal: 2 };
     const order = items.map((it, idx) => ({ it, idx }))
-      .sort((a, b) => (((a.it.kind === 'business') ? 1 : 0) - ((b.it.kind === 'business') ? 1 : 0)));
-    let lastKind = null;
+      .sort((a, b) => (RANK[subKindOf(a.it)] - RANK[subKindOf(b.it)]) || (monthlyEquivalent(b.it) - monthlyEquivalent(a.it)));
+    if (subsSplitEl) {
+      subsSplitEl.innerHTML =
+        '<div class="subs-split-cell"><div class="subs-split-label">Business</div><div class="subs-split-val">' + fmtMoney(kTot.business) + '</div><div class="subs-split-sub">per month</div></div>'
+        + '<div class="subs-split-cell"><div class="subs-split-label">Personal</div><div class="subs-split-val">' + fmtMoney(personalTot) + '</div>'
+        + '<div class="subs-split-sub">' + (hasHome ? 'per month, housing ' + fmtMoney(kTot.home) : 'per month') + '</div></div>';
+    }
+    let lastGroup = null, lastKind = null;
     order.forEach(({ it, idx }) => {
-      const kind = (it.kind === 'business') ? 'business' : 'personal';
-      if (kind !== lastKind) {
-        lastKind = kind;
+      const kind = subKindOf(it);
+      const group = kind === 'business' ? 'business' : 'personal';
+      if (group !== lastGroup) {
+        lastGroup = group;
         const gh = document.createElement('div');
-        gh.style.cssText = 'display:flex;justify-content:space-between;align-items:baseline;margin:' + (subsList.children.length ? '18px' : '2px') + ' 2px 8px';
-        gh.innerHTML = '<span style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--text-secondary)">' + (kind === 'business' ? 'Business' : 'Personal') + '</span>' +
-          '<span style="font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--text-tertiary)">' + fmtMoney(gTot[kind]) + ' / mo</span>';
+        gh.className = 'subs-group-head';
+        gh.innerHTML = '<span class="subs-group-name">' + (group === 'business' ? 'Business' : 'Personal') + '</span>'
+          + '<span class="subs-group-sum">' + fmtMoney(group === 'business' ? kTot.business : personalTot) + ' / mo</span>';
         subsList.appendChild(gh);
       }
+      if (group === 'personal' && hasHome && kind !== lastKind) {
+        const sh = document.createElement('div');
+        sh.className = 'subs-sub-head';
+        sh.innerHTML = '<span>' + (kind === 'home' ? 'Housing' : 'Other') + '</span><span>' + fmtMoney(kTot[kind]) + ' / mo</span>';
+        subsList.appendChild(sh);
+      }
+      lastKind = kind;
       const m = monthlyEquivalent(it);
       monthly += m;
       // Days until next renewal (rolls past dates forward by the period so
       // a "Renews Apr 28 · monthly" sub shows the *next* upcoming renewal).
-      let daysToRenew = null;
+      let daysToRenew = null, nextDate = null;
       if (it.renewal && typeof nextRenewalDate === 'function') {
         const next = nextRenewalDate(it.renewal, it.period);
         if (next) {
+          nextDate = next;
           const now = new Date();
           const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
           daysToRenew = Math.round((next.getTime() - today) / 86400000);
@@ -2594,12 +2644,12 @@ input[type="date"]::-webkit-calendar-picker-indicator {
       row.className = 'sub-row' + (isUrgent ? ' is-urgent' : '');
       row.style.cssText = 'display:grid;grid-template-columns:1fr auto auto;align-items:center;padding:12px 14px;background:rgba(255,255,255,0.025);border-radius:var(--radius-md);margin-bottom:8px;gap:12px;';
       const renewLine = it.renewal
-        ? '<div class="sub-renew-line" style="font-size:10px;color:#F2C063;margin-top:3px">↻ Renews ' + formatRenewal(it.renewal) + '</div>'
+        ? '<div class="sub-renew-line" style="font-size:10px;color:#F2C063;margin-top:3px">↻ Renews ' + formatRenewal(nextDate || it.renewal) + '</div>'
         : '';
       // Linked NW account + auto-deduct toggle pills
       let metaLine = '';
       const pills = [];
-      pills.push('<button type="button" data-sub-kind="' + idx + '" title="Switch personal / business" style="background:transparent;border:1px solid rgba(255,255,255,0.14);color:var(--text-secondary);cursor:pointer;font-size:10px;padding:3px 9px;border-radius:999px;font-family:inherit;line-height:1.4">' + ((it.kind === 'business') ? 'Business' : 'Personal') + '</button>');
+      pills.push('<button type="button" data-sub-kind="' + idx + '" title="Switch: personal, housing, business" style="background:transparent;border:1px solid rgba(255,255,255,0.14);color:var(--text-secondary);cursor:pointer;font-size:10px;padding:3px 9px;border-radius:999px;font-family:inherit;line-height:1.4">' + SUB_KIND_LABEL[subKindOf(it)] + '</button>');
       if (it.fromCat && it.fromAccount) {
         pills.push('<span class="sub-from-pill">from · ' + escapeHtml(it.fromAccount) + '</span>');
       }
@@ -2676,14 +2726,15 @@ input[type="date"]::-webkit-calendar-picker-indicator {
         const arr = storeGet('subs') || [];
         const i = items[ri] ? locateByName(arr, ri, items[ri].name) : -1;
         if (i < 0) { renderSubs(); return; }
-        arr[i].kind = (arr[i].kind === 'business') ? 'personal' : 'business';
+        const k = subKindOf(arr[i]);
+        arr[i].kind = k === 'personal' ? 'home' : (k === 'home' ? 'business' : 'personal');
         storeSet('subs', arr);
         renderSubs();
       });
     });
     subsTotal.innerHTML = fmtMoney(monthly) + ' <span style="font-size:13px;color:var(--text-tertiary);font-weight:500">/ mo</span>';
     subsYearly.textContent = '~' + fmtMoney(monthly * 12) + ' per year';
-    subsCount.textContent = items.length + (items.length === 1 ? ' subscription' : ' subscriptions');
+    subsCount.textContent = items.length + (items.length === 1 ? ' payment' : ' payments');
     // Re-render the donut so the subs slice updates with the latest annualized total
     if (typeof renderAllNetWorth === 'function') renderAllNetWorth();
   }
@@ -2908,7 +2959,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
         fromCat: fromCat,
         fromAccount: fromAccount,
         autoDeduct: autoDeduct,
-        kind: (kEl && kEl.value === 'business') ? 'business' : 'personal',
+        kind: (kEl && (kEl.value === 'business' || kEl.value === 'home')) ? kEl.value : 'personal',
         lastDeductedAt: null
       });
       storeSet('subs', items);
@@ -3447,7 +3498,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
       // not the monthlyEquivalent — this ticker shows "what's about to hit".
       out.push({
         name: s.name,
-        amount: Number(s.amount) || 0,
+        amount: subCHF(s),
         days,
         period: s.period
       });
@@ -3460,7 +3511,10 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   let tickerLastSig = '';   // signature of last-painted entries — skip re-paint if unchanged
   let tickerLastEntries = [];
   function tickerSig(entries) {
-    return entries.map(e => e.name + '|' + e.amount + '|' + e.days + '|' + (e.period || '')).join('~');
+    // The display currency and rate are part of what is painted: without
+    // them a ticker drawn before the rates loaded (1:1) never repainted.
+    const sym = currencyEl ? currencyEl.value : 'CHF';
+    return sym + ':' + (exchangeRates[sym] || 1) + '#' + entries.map(e => e.name + '|' + e.amount + '|' + e.days + '|' + (e.period || '')).join('~');
   }
   function paintTickerActive(wrap, stream, dots, entries) {
     if (tickerIdx >= entries.length) tickerIdx = 0;
