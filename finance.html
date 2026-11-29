@@ -1884,15 +1884,15 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 <!-- ===== FAKTURY (iDoklad) ===== -->
 <div class="section" data-section="invoices" hidden>
   <div class="section-title">
-    <span class="section-title-text">FAKTURY</span>
+    <span class="section-title-text">INVOICES</span>
   </div>
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
       <div>
-        <div style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.04em;font-weight:500">Vydané faktury · iDoklad</div>
+        <div style="font-size:11px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.04em;font-weight:500">Issued invoices · iDoklad</div>
         <div id="invSummary" style="font-size:12px;color:var(--text-tertiary);margin-top:2px"></div>
       </div>
-      <button id="invRefresh" type="button" style="background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer">↻ Načíst z iDokladu</button>
+      <button id="invRefresh" type="button" style="background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer">↻ Refresh from iDoklad</button>
     </div>
     <div id="invStatus" style="font-size:13px;color:var(--text-tertiary);padding:6px 0;line-height:1.5"></div>
     <div id="invList"></div>
@@ -1921,7 +1921,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   </button>
   <button class="bot-tab" data-tab="invoices">
     <span class="bot-tab-icon">🧾</span>
-    <span class="bot-tab-label">Faktury</span>
+    <span class="bot-tab-label">Invoices</span>
   </button>
 </nav>
 
@@ -2514,8 +2514,8 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   // What a payment costs now in CHF (the page's internal unit), worked out
   // from what is actually billed: the amount and currency as entered. The
   // stored `amount` is that bill converted at the rate of the day it was
-  // entered, so reading it back at today's rate drifted (a 32 000 Kč rent
-  // showed as 32 382 Kč). Falls back to `amount` for items with no entered
+  // entered, so reading it back at today's rate drifted (a CZK 32,000 rent
+  // showed as CZK 32,382). Falls back to `amount` for items with no entered
   // price, and until the real rates have loaded.
   function subCHF(item) {
     const amt = Number(item.entered_amount), ccy = item.entered_currency;
@@ -3593,12 +3593,12 @@ input[type="date"]::-webkit-calendar-picker-indicator {
   setInterval(safeRenderTicker, 1500);
 
   // ============================================================
-  // FAKTURY — pulls issued invoices from iDoklad via the serverless
+  // INVOICES: pulls issued invoices from iDoklad via the serverless
   // proxy at /api/idoklad-invoices (credentials live in Vercel env).
   // ============================================================
   let _invLoaded = false;
   // The proxy is locked: it needs the dashboard password as x-dash-key.
-  // Kept in this browser only (dash: is not a synced prefix); Byznys uses
+  // Kept in this browser only (dash: is not a synced prefix); Business uses
   // the same key, so unlocking one page unlocks both.
   const INV_PW_KEY = 'dash:key';
   function invStoredPw() { try { return localStorage.getItem(INV_PW_KEY) || ''; } catch (e) { return ''; } }
@@ -3608,7 +3608,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
       + '<label for="invLockPw" style="font-size:13px;color:' + (isError ? 'var(--lab-red, #A9322A)' : 'inherit') + '">' + escapeHtml(note) + '</label>'
       + '<div style="display:flex;gap:8px">'
       + '<input id="invLockPw" type="password" autocomplete="current-password" required style="flex:1;min-width:0;font-size:16px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--text-primary);font-family:inherit">'
-      + '<button type="submit" style="background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer">Odemknout</button>'
+      + '<button type="submit" style="background:var(--bg-card);color:var(--text-primary);border:1px solid var(--border);border-radius:8px;padding:8px 14px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer">Unlock</button>'
       + '</div></form>';
     const form = document.getElementById('invLockForm');
     form.addEventListener('submit', (e) => {
@@ -3624,18 +3624,16 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     if (!iso) return '—';
     const d = new Date(iso);
     if (isNaN(d)) return String(iso);
-    return d.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'short', year: 'numeric' });
+    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   }
   function invPaidBadge(status) {
-    if (status === 1) return { t: 'Zaplaceno', c: '#6ee7b7' };
-    if (status === 2) return { t: 'Částečně', c: '#F2C063' };
-    if (status === 3) return { t: 'Přeplaceno', c: '#7DD3FC' };
-    return { t: 'Nezaplaceno', c: '#ff8a8a' };
+    if (status === 1) return { t: 'Paid', c: '#6ee7b7' };
+    if (status === 2) return { t: 'Partly paid', c: '#F2C063' };
+    if (status === 3) return { t: 'Overpaid', c: '#7DD3FC' };
+    return { t: 'Unpaid', c: '#ff8a8a' };
   }
   function invPlural(n) {
-    if (n === 1) return ' faktura';
-    if (n >= 2 && n <= 4) return ' faktury';
-    return ' faktur';
+    return n === 1 ? ' invoice' : ' invoices';
   }
   async function loadInvoices() {
     const statusEl = document.getElementById('invStatus');
@@ -3643,7 +3641,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     const sumEl = document.getElementById('invSummary');
     if (!statusEl) return;
     statusEl.style.display = 'block';
-    statusEl.textContent = 'Načítám…';
+    statusEl.textContent = 'Loading…';
     try {
       const pw = invStoredPw();
       const r = await fetch('/api/idoklad-invoices', { headers: pw ? { 'x-dash-key': encodeURIComponent(pw) } : {} });
@@ -3651,22 +3649,22 @@ input[type="date"]::-webkit-calendar-picker-indicator {
       if (data.error === 'locked') {
         listEl.innerHTML = ''; sumEl.textContent = '';
         if (pw) { try { localStorage.removeItem(INV_PW_KEY); } catch (e) {} }
-        showInvLock(statusEl, pw ? 'Heslo nesedí, zkus to znovu.' : 'Faktury jsou zamčené. Zadej heslo, na tomhle zařízení se zapamatuje.', !!pw);
+        showInvLock(statusEl, pw ? 'Wrong password, try again.' : 'Invoices are locked. Enter the password; this device will remember it.', !!pw);
         return;
       }
       if (data.error === 'locked_unset') {
         listEl.innerHTML = ''; sumEl.textContent = '';
-        statusEl.innerHTML = 'Faktury jsou zamčené, ale ve Vercelu ještě není nastavené heslo (proměnná <b>DASH_PASSWORD</b>).';
+        statusEl.innerHTML = 'Invoices are locked, but no password is set in Vercel yet (<b>DASH_PASSWORD</b>).';
         return;
       }
       if (!data.ok) {
         listEl.innerHTML = ''; sumEl.textContent = '';
         if (data.error === 'not_configured') {
-          statusEl.innerHTML = 'iDoklad zatím není napojený. Přidej do Vercelu proměnné <b>IDOKLAD_CLIENT_ID</b> a <b>IDOKLAD_CLIENT_SECRET</b> a nasaď znovu.';
+          statusEl.innerHTML = 'iDoklad is not connected yet. Add <b>IDOKLAD_CLIENT_ID</b> and <b>IDOKLAD_CLIENT_SECRET</b> in Vercel and redeploy.';
         } else if (data.error === 'auth_failed') {
-          statusEl.innerHTML = 'Ověření u iDokladu selhalo — zkontroluj client_id / client_secret. <span style="color:var(--text-tertiary)">' + escapeHtml(String(data.detail || '')) + '</span>';
+          statusEl.innerHTML = 'iDoklad refused the login: check client_id and client_secret. <span style="color:var(--text-tertiary)">' + escapeHtml(String(data.detail || '')) + '</span>';
         } else {
-          statusEl.innerHTML = 'Chyba: ' + escapeHtml(String(data.error || 'unknown'))
+          statusEl.innerHTML = 'Error: ' + escapeHtml(String(data.error || 'unknown'))
             + (data.message ? ' — ' + escapeHtml(String(data.message)) : '')
             + (data.detail ? ' — ' + escapeHtml(String(data.detail)) : '');
         }
@@ -3676,7 +3674,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
       sumEl.textContent = inv.length + invPlural(inv.length);
       if (!inv.length) {
         statusEl.style.display = 'none';
-        listEl.innerHTML = '<div style="color:var(--text-tertiary);font-size:13px;padding:8px 0">Žádné vydané faktury.</div>';
+        listEl.innerHTML = '<div style="color:var(--text-tertiary);font-size:13px;padding:8px 0">No issued invoices.</div>';
         _invLoaded = true; return;
       }
       statusEl.style.display = 'none';
@@ -3692,10 +3690,10 @@ input[type="date"]::-webkit-calendar-picker-indicator {
           + (iv.partner && iv.number ? ' · <span style="color:var(--text-tertiary);font-weight:500;font-size:12px">' + escapeHtml(iv.number) + '</span>' : '')
           + '</div>'
           + (iv.description ? '<div style="font-size:12px;color:var(--text-secondary);margin-top:2px">' + escapeHtml(iv.description) + '</div>' : '')
-          + '<div style="font-size:11px;color:var(--text-tertiary);margin-top:3px">vystaveno ' + fmtInvDate(iv.issued) + ' · splatnost ' + fmtInvDate(iv.due) + '</div>'
+          + '<div style="font-size:11px;color:var(--text-tertiary);margin-top:3px">issued ' + fmtInvDate(iv.issued) + ' · due ' + fmtInvDate(iv.due) + '</div>'
           + '</div>'
           + '<div style="text-align:right">'
-          + '<div style="font-size:16px;font-weight:700;color:var(--text-primary);font-variant-numeric:tabular-nums">' + Number(amt).toLocaleString('cs-CZ', { maximumFractionDigits: 2 }) + ' Kč</div>'
+          + '<div style="font-size:16px;font-weight:700;color:var(--text-primary);font-variant-numeric:tabular-nums">CZK ' + Number(amt).toLocaleString('en-US', { maximumFractionDigits: 2 }) + '</div>'
           + '<div style="font-size:10px;font-weight:700;margin-top:2px;color:' + badge.c + '">' + badge.t + '</div>'
           + '</div>';
         listEl.appendChild(row);
@@ -3703,14 +3701,14 @@ input[type="date"]::-webkit-calendar-picker-indicator {
       _invLoaded = true;
     } catch (e) {
       statusEl.style.display = 'block';
-      statusEl.innerHTML = 'Nepodařilo se načíst — funguje jen na nasazeném webu (ne z lokálního souboru). <span style="color:var(--text-tertiary)">' + escapeHtml(String(e && e.message || e)) + '</span>';
+      statusEl.innerHTML = 'Could not load: this only works on the deployed site, not from a local file. <span style="color:var(--text-tertiary)">' + escapeHtml(String(e && e.message || e)) + '</span>';
     }
   }
   const _invRefreshBtn = document.getElementById('invRefresh');
   if (_invRefreshBtn) _invRefreshBtn.addEventListener('click', () => { _invLoaded = false; loadInvoices(); });
   const _invTab = document.querySelector('.bot-tab[data-tab="invoices"]');
   if (_invTab) _invTab.addEventListener('click', () => { if (!_invLoaded) loadInvoices(); });
-  // If the page opens straight onto the Faktury tab, load once.
+  // If the page opens straight onto the Invoices tab, load once.
   if (storeGet(TAB_KEY) === 'invoices') loadInvoices();
 
   // ============================================================

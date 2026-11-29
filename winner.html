@@ -98,8 +98,39 @@
     font-size: 11.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hh-ink-2);
   }
   .ww-group-head span { font-weight: 500; letter-spacing: 0.04em; color: var(--hh-ink-3); font-variant-numeric: tabular-nums; }
-  .ww-goal { display: flex; align-items: center; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--hh-line); }
-  .ww-goal:last-child { border-bottom: 0; }
+  .ww-goal { display: flex; align-items: center; gap: 10px; padding: 4px 0 0; }
+
+  /* steps under each goal: the baby steps that get it done */
+  .ww-steps-wrap { list-style: none; padding: 0 0 12px 44px; border-bottom: 1px solid var(--hh-line); }
+  .ww-steps-wrap:last-child { border-bottom: 0; }
+  .ww-steps-meta { display: flex; align-items: center; gap: 10px; margin: 0 0 2px; font-size: 12px; color: var(--hh-ink-3); font-variant-numeric: tabular-nums; }
+  .ww-steps-bar { flex: 0 0 110px; height: 4px; border-radius: 2px; background: var(--hh-line); overflow: hidden; }
+  .ww-steps-bar span { display: block; height: 100%; background: var(--hh-gold); border-radius: 2px; }
+  .ww-steps { list-style: none; margin: 0; padding: 0; }
+  .ww-step { display: flex; align-items: center; gap: 6px; }
+  .ww-check.sm { width: 28px; height: 28px; }
+  .ww-check.sm span { width: 16px; height: 16px; border-width: 1.5px; }
+  .ww-check.sm input:checked + span::after { width: 7px; height: 4px; border-width: 0 0 2px 2px; }
+  .ww-step-text {
+    flex: 1; min-width: 0;
+    font: 400 14.5px/1.4 var(--hh-sans); color: var(--hh-ink);
+    background: transparent; border: 0; border-radius: 6px; padding: 6px 4px;
+  }
+  .ww-step-text:focus { outline: none; background: var(--hh-field); }
+  .ww-step.done .ww-step-text { color: var(--hh-ink-3); text-decoration: line-through; text-decoration-color: var(--hh-line-2); }
+  .ww-step-del { width: 28px; height: 28px; font-size: 17px; }
+  .ww-step-new {
+    width: 100%; margin-top: 4px;
+    font: 400 14px/1.4 var(--hh-sans); color: var(--hh-ink);
+    background: transparent; border: 1px solid var(--hh-line); border-radius: 8px; padding: 7px 10px;
+  }
+  .ww-step-new::placeholder { color: #A4ABB8; }
+  .ww-step-new:focus { outline: none; border-color: var(--hh-gold); background: #fff; box-shadow: 0 0 0 3px var(--hh-gold-soft); }
+
+  /* note to self: the reminder read before anything else */
+  .ww-note { border-left: 3px solid var(--hh-gold); }
+  .ww-note .ww-head h2 { letter-spacing: 0.14em; }
+  .ww-note .ww-text { min-height: 72px; font-size: 16px; }
   .ww-check { position: relative; flex: 0 0 auto; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .ww-check input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
   .ww-check span { width: 20px; height: 20px; border: 1.5px solid var(--hh-dark-500); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; transition: background 0.15s, border-color 0.15s; }
@@ -127,7 +158,8 @@
     .ww-goal .ww-check { grid-area: check; }
     .ww-goal .ww-item-text { grid-area: text; }
     .ww-goal .ww-del { grid-area: del; }
-    .ww-due { grid-area: due; justify-self: start; width: auto; margin: -4px 0 6px; padding: 4px; font-size: 13px; }
+    .ww-due { grid-area: due; justify-self: start; width: auto; margin: -4px 0 2px; padding: 4px; font-size: 13px; }
+    .ww-steps-wrap { padding-left: 34px; }
   }
 
   .ww-foot { margin-top: 22px; text-align: center; font-size: 12px; color: var(--hh-ink-3); }
@@ -152,6 +184,12 @@
       <div class="hh-eyebrow">You have to aim higher to hit your mark</div>
     </div>
   </header>
+
+  <section class="ww-card ww-note" id="note" aria-labelledby="h-note">
+    <div class="ww-head"><h2 id="h-note">Note to self</h2></div>
+    <p class="ww-hint">What you need to read before anything else, especially on the days the fire is low.</p>
+    <textarea class="ww-text" data-ww-field="ww:note" rows="3" placeholder="Baby steps ..." aria-label="Note to self"></textarea>
+  </section>
 
   <section class="ww-card" id="identity" aria-labelledby="h-identity">
     <div class="ww-head"><span class="ww-num">01</span><h2 id="h-identity">Identity</h2></div>
@@ -181,7 +219,7 @@
 
   <section class="ww-card" id="goals" aria-labelledby="h-goals">
     <div class="ww-head"><span class="ww-num">04</span><h2 id="h-goals">Goals</h2><span class="ww-meta" id="goalsMeta"></span></div>
-    <p class="ww-hint">Concrete and measurable, each with a deadline. Tick one off when it is done.</p>
+    <p class="ww-hint">Concrete and measurable, each with a deadline, broken into small steps. Tick a step when it is done.</p>
     <div id="goalGroups"></div>
     <form class="ww-add-goal" id="goalForm" autocomplete="off">
       <input class="ww-input" type="text" name="text" placeholder="Add a goal" aria-label="New goal">
@@ -331,10 +369,36 @@
           + '<label class="ww-check"><input type="checkbox"' + (g.done ? ' checked' : '') + ' aria-label="Done"><span></span></label>'
           + '<input class="ww-item-text" type="text" value="' + esc(g.text) + '" aria-label="Goal">'
           + '<input class="ww-due' + (!g.done && g.due && g.due < today ? ' overdue' : '') + '" type="date" value="' + esc(g.due || '') + '" aria-label="Deadline">'
-          + '<button class="ww-del" type="button" aria-label="Remove">&times;</button></li>').join('')
+          + '<button class="ww-del" type="button" aria-label="Remove">&times;</button></li>'
+          + stepsHtml(g)).join('')
         + '</ul></div>';
     }).join('') || '<p class="ww-empty">No goals yet.</p>';
   }
+  // A goal's steps: [{ id, text, done }], kept inside the goal.
+  const stepsOf = (g) => (Array.isArray(g.steps) ? g.steps.filter((x) => x && typeof x === 'object' && x.id) : []);
+  function stepsHtml(g) {
+    const steps = stepsOf(g), done = steps.filter((x) => x.done).length;
+    const pct = steps.length ? Math.round((done / steps.length) * 100) : 0;
+    return '<li class="ww-steps-wrap" data-goal="' + esc(g.id) + '">'
+      + (steps.length ? '<div class="ww-steps-meta"><span class="ww-steps-bar"><span style="width:' + pct + '%"></span></span><span>' + done + ' / ' + steps.length + ' steps</span></div>' : '')
+      + '<ul class="ww-steps">' + steps.map((x) =>
+        '<li class="ww-step' + (x.done ? ' done' : '') + '" data-step="' + esc(x.id) + '">'
+        + '<label class="ww-check sm"><input type="checkbox"' + (x.done ? ' checked' : '') + ' aria-label="Step done"><span></span></label>'
+        + '<input class="ww-step-text" type="text" value="' + esc(x.text) + '" aria-label="Step">'
+        + '<button class="ww-del ww-step-del" type="button" aria-label="Remove step">&times;</button></li>').join('') + '</ul>'
+      + '<input class="ww-step-new" type="text" placeholder="Add a step, press Enter" aria-label="New step">'
+      + '</li>';
+  }
+  function patchSteps(gid, fn, rerender) {
+    const goals = readList(K.goals), g = goals.find((x) => x.id === gid);
+    if (!g) return;
+    const next = fn(stepsOf(g));
+    if (!next) return;
+    g.steps = next;
+    write(K.goals, goals);
+    if (rerender) renderGoals(true);
+  }
+
   function patchGoal(id, fields, rerender) {
     const goals = readList(K.goals), g = goals.find((x) => x.id === id);
     if (!g) return;
@@ -360,16 +424,52 @@
   });
   goalHost.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('ww-item-text')) e.target.blur(); });
   goalHost.addEventListener('click', (e) => {
-    const b = e.target.closest('.ww-del'); if (!b) return;
+    const b = e.target.closest('.ww-goal .ww-del'); if (!b) return;
     const id = b.closest('.ww-goal').dataset.id;
     write(K.goals, readList(K.goals).filter((x) => x.id !== id));
     renderGoals(true);
   });
+  // ---- steps: tick, edit, remove, add ----
+  goalHost.addEventListener('change', (e) => {
+    const st = e.target.closest('.ww-step'); if (!st || e.target.type !== 'checkbox') return;
+    const gid = st.closest('.ww-steps-wrap').dataset.goal, sid = st.dataset.step, on = e.target.checked;
+    patchSteps(gid, (steps) => steps.map((x) => (x.id === sid ? Object.assign({}, x, { done: on }) : x)), true);
+  });
+  goalHost.addEventListener('input', (e) => {
+    const st = e.target.closest('.ww-step'); if (!st || !e.target.classList.contains('ww-step-text')) return;
+    const gid = st.closest('.ww-steps-wrap').dataset.goal, sid = st.dataset.step, input = e.target;
+    later('s:' + gid + ':' + sid, () => patchSteps(gid, (steps) => {
+      const x = steps.find((y) => y.id === sid);
+      if (!x || x.text === input.value) return null;
+      return steps.map((y) => (y.id === sid ? Object.assign({}, y, { text: input.value }) : y));
+    }));
+  });
+  goalHost.addEventListener('focusout', (e) => {
+    const st = e.target.closest('.ww-step'); if (!st || !e.target.classList.contains('ww-step-text')) return;
+    now('s:' + st.closest('.ww-steps-wrap').dataset.goal + ':' + st.dataset.step);
+  });
+  goalHost.addEventListener('click', (e) => {
+    const b = e.target.closest('.ww-step-del'); if (!b) return;
+    const st = b.closest('.ww-step'), gid = st.closest('.ww-steps-wrap').dataset.goal, sid = st.dataset.step;
+    patchSteps(gid, (steps) => steps.filter((x) => x.id !== sid), true);
+  });
+  goalHost.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    if (e.target.classList.contains('ww-step-text')) { e.target.blur(); return; }
+    if (!e.target.classList.contains('ww-step-new')) return;
+    e.preventDefault();
+    const text = e.target.value.trim(); if (!text) return;
+    const gid = e.target.closest('.ww-steps-wrap').dataset.goal;
+    patchSteps(gid, (steps) => steps.concat([{ id: uid(), text, done: false }]), true);
+    const again = goalHost.querySelector('.ww-steps-wrap[data-goal="' + gid + '"] .ww-step-new');
+    if (again) again.focus();
+  });
+
   goalForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const text = goalForm.text.value.trim(); if (!text) return;
     const goals = readList(K.goals);
-    goals.push({ id: uid(), text, horizon: goalForm.horizon.value, due: goalForm.due.value || '', done: false });
+    goals.push({ id: uid(), text, horizon: goalForm.horizon.value, due: goalForm.due.value || '', done: false, steps: [] });
     write(K.goals, goals);
     goalForm.text.value = ''; goalForm.due.value = '';
     renderGoals(true);

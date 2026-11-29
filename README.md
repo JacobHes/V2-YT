@@ -18,7 +18,7 @@ Open any `.html` file directly in your browser — no build step, no install.
 | [index.html](index.html) | Goals tracker (Day Ring, Goal Ticker, To Do list) — the home page |
 | [health.html](health.html) | Supplement / daily stack tracker |
 | [finance.html](finance.html) | Finances |
-| [business.html](business.html) | Revenue per client, from iDoklad invoices |
+| [business.html](business.html) | Business: revenue per client, from iDoklad invoices |
 | [gym.html](gym.html) | Progressive overload gym tracker |
 | [daily.html](daily.html) | Daily log and the 30-day challenge |
 | [track.html](track.html) | Timer: time tracking by project, auto-fills the daily log |

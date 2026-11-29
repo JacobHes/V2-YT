@@ -17,7 +17,7 @@
   // is for; the manual (guide.html) says the rest.
   const PAGES = [
     { href: 'winner.html',   key: 'winner',   area: 'Vision',   label: 'Winner Worksheet', blurb: 'Identity, reasons why, vision, goals' },
-    { href: 'business.html', key: 'business', area: 'Business', label: 'Byznys',         blurb: 'Revenue per client, from iDoklad' },
+    { href: 'business.html', key: 'business', area: 'Business', label: 'Business',       blurb: 'Revenue per client, from iDoklad' },
     { href: 'finance.html',  key: 'finance',  area: 'Finance',  label: 'Finance',        blurb: 'Net worth, subscriptions, spending' },
     { href: 'gym.html',      key: 'fitness',  area: 'Health',   label: 'Fitness',        blurb: 'Progressive overload log' },
     { href: 'health.html',   key: 'health',   area: 'Health',   label: 'Supplements',    blurb: 'The daily supplement stack' },

@@ -418,7 +418,7 @@ html, body {
       <label for="f-cash">Cash collected</label>
       <div class="input-wrap">
         <input type="number" id="f-cash" data-field="cash" inputmode="decimal" step="any" placeholder="0">
-        <span class="unit">Kč</span>
+        <span class="unit">CZK</span>
       </div>
     </div>
 
@@ -510,8 +510,8 @@ html, body {
       <span class="sm-total-val" id="smTotal">0m</span>
     </div>
     <div class="sm-cost">
-      <span class="sm-cost-label">Cost at 1,000 Kč/hr</span>
-      <span class="sm-cost-val" id="smCost">≈ 0 Kč</span>
+      <span class="sm-cost-label">Cost at CZK 1,000/hr</span>
+      <span class="sm-cost-val" id="smCost">≈ CZK 0</span>
     </div>
   </div>
 
@@ -898,7 +898,7 @@ html, body {
       const stats = document.createElement('span');
       stats.className = 'hist-stats';
       const bits = [];
-      if (day.cash)   bits.push(['', day.cash + ' Kč']);
+      if (day.cash)   bits.push(['', 'CZK ' + day.cash]);
       if (day.gym)    bits.push(['gym', day.gym + 'm']);
       if (day.studying) bits.push(['study', day.studying + 'm']);
       const mins = sleepMinutes(day.bedTime, day.wakeTime);
@@ -1215,13 +1215,13 @@ html, body {
     const h = Math.floor(mins / 60), m = mins % 60;
     return h ? (h + 'h ' + m + 'm') : (m + 'm');
   }
-  const SOCIAL_RATE_PER_HOUR = 1000;   // Kč — what an hour of your time is worth
+  const SOCIAL_RATE_PER_HOUR = 1000;   // CZK — what an hour of your time is worth
   function renderSocial() {
     const day = getDay(activeKey);
     const total = (Number(day.smIg) || 0) + (Number(day.smYt) || 0) + (Number(day.smX) || 0);
     document.getElementById('smTotal').textContent = fmtDur(total);
     const cost = Math.round(total * SOCIAL_RATE_PER_HOUR / 60);
-    document.getElementById('smCost').textContent = '≈ ' + cost.toLocaleString('en-US') + ' Kč';
+    document.getElementById('smCost').textContent = '≈ CZK ' + cost.toLocaleString('en-US');
   }
 
   function renderAll(force) {
