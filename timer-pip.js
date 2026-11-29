@@ -52,8 +52,15 @@
     .pip-chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
     .pip-hint { font-size: clamp(11px, 3vw, 13px); color: rgba(244, 244, 246, 0.55); }
     button:focus-visible { outline: 2px solid #E1B839; outline-offset: 2px; }
-    /* a small window keeps to the clock and the stop button */
-    @media (max-height: 230px) { .pip-chips, .pip-hint { display: none; } }
+    /* A small window keeps to the clock and Stop while something runs; when
+       nothing runs, the projects stay as one scrollable row so you can start. */
+    @media (max-height: 230px) {
+      .pip-hint, .pip-rule { display: none; }
+      .pip:not(.idle) .pip-chips { display: none; }
+      .pip-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+      .pip-chips::-webkit-scrollbar { display: none; }
+      .pip-chip { flex: 0 0 auto; }
+    }
   `;
 
   let pip = null, lastSig = '', ui = null;
@@ -113,7 +120,7 @@
   btn.addEventListener('click', async () => {
     if (pip) { pip.close(); return; }
     try {
-      pip = await window.documentPictureInPicture.requestWindow({ width: 340, height: 210 });
+      pip = await window.documentPictureInPicture.requestWindow({ width: 340, height: 230 });
     } catch (e) { pip = null; return; }
     lastSig = '';
     build(pip.document);
