@@ -1,31 +1,47 @@
 /* =============================================================
- * Lab theme applied to index.html, the hub.
+ * The hub (index.html) in the HesHigher look.
  *
- * Everything is scoped under body.lab, so removing that one class returns
- * the page to its previous look. Nothing here renames or removes a selector
+ * White cards on the light grey page, near-black ink, the logo's gold as
+ * the one accent: a short rule over the page title, a gold segment on the
+ * hairline under each area heading, gold-ink tile numbers, a gold edge on
+ * a hovered tile.
+ *
+ * Everything is scoped under body.lab, so the page's own base styles in
+ * index.html stay underneath. Nothing here renames or removes a selector
  * the page's JS uses; it restyles elements that already exist.
  *
- * The bento layout (four columns, big/wide/small spans, the two collapse
- * points) is the page's own and is left alone.
+ * The bento layout (columns, spans, row heights, the 1000/720/440px
+ * collapse points) is the page's own and is left alone.
  *
  * Requires lab-theme.css and lab-pages.css to be loaded first.
  * ============================================================= */
 
-/* ---------- head: the title on a rule, the settings button beside it ---------- */
+/* ---------- head: a gold rule, the title, the settings pill ---------- */
 body.lab .hub-head {
-  gap: 14px;
-  margin-bottom: 22px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 12px;
+  margin: 10px 0 30px;
+}
+/* The short gold rule over the title, as on the Winner Worksheet cover.
+ * It takes a row of its own; should the title and the pill ever outgrow
+ * one row, the pill drops under the title instead of clipping it. */
+body.lab .hub-head::before {
+  content: '';
+  flex: 0 0 100%;
+  height: 2px;
+  background: linear-gradient(var(--hh-gold), var(--hh-gold)) left center / 44px 2px no-repeat;
 }
 body.lab .dash-title {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex: 1 1 auto;
+  display: block;
+  flex: 0 1 auto;
   min-width: 0;
+  margin: 0;
   font-family: var(--lab-display);
-  font-size: clamp(17px, 5vw, 23px);
+  font-size: clamp(18px, 2.4vw + 9px, 26px);
   font-weight: 700;
-  letter-spacing: 0.22em;
+  line-height: 1.15;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   background: none;
   -webkit-text-fill-color: var(--lab-ink);
@@ -33,195 +49,285 @@ body.lab .dash-title {
   white-space: nowrap;
 }
 body.lab .dash-title::before,
-body.lab .dash-title::after {
-  content: '';
-  flex: 1 1 0;
-  min-width: 12px;
-  height: 1px;
-  background: var(--lab-rule);
-}
+body.lab .dash-title::after { content: none; }
 
-/* The settings control: a typed label in a box, like every other button. */
+/* Settings: the secondary pill, white with a border. */
 body.lab .gear-btn {
   width: auto;
   height: auto;
   min-height: 40px;
-  padding: 9px 14px;
-  border: 1px solid var(--lab-ink);
-  border-radius: 2px;
-  background: var(--lab-sheet);
-  color: var(--lab-ink);
-  font-family: var(--lab-type);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  transition: none;
-}
-body.lab .gear-btn:hover { background: var(--lab-ink); color: var(--lab-sheet); }
-body.lab .gear-btn:active { transform: none; }
-
-/* ---------- areas: a heading on a double rule above each group ---------- */
-body.lab .area-title {
-  padding-bottom: 7px;
-  border-bottom: 3px double var(--lab-rule);
-  font-family: var(--lab-display);
-  font-size: 13px;
-  letter-spacing: 0.22em;
-  color: var(--lab-ink);
-}
-
-/* ---------- tiles: every one a sheet ---------- */
-body.lab .tile {
-  --accent: var(--lab-ink);
-  background: var(--lab-sheet);
+  padding: 0 18px;
   border: 1px solid var(--lab-rule);
-  border-radius: 0;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow:
-    2px 2px 0 var(--lab-sheet-2),
-    3px 3px 0 var(--lab-rule-faint);
-  transition: border-color 0.15s;
-}
-/* The per-tile colour wash. Off. */
-body.lab .tile::before { display: none; }
-body.lab .tile:hover {
-  transform: none;
-  border-color: var(--lab-ink);
-  box-shadow:
-    2px 2px 0 var(--lab-sheet-2),
-    3px 3px 0 var(--lab-rule-faint);
-}
-
-body.lab .tile-num {
+  border-radius: 999px;
+  background: var(--lab-sheet);
+  color: var(--lab-ink);
   font-family: var(--lab-type);
-  font-size: 10.5px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+body.lab .gear-btn:hover { border-color: var(--lab-ink); }
+body.lab .gear-btn:active { transform: none; background: var(--lab-sheet-2); }
+
+/* ---------- areas: a caps label on a hairline with a gold segment ---------- */
+/* A wider gap between areas than between tiles, so each pair reads as one
+ * group. */
+body.lab .areas { gap: 30px 28px; }
+body.lab .bento-extra { margin-top: 30px; }
+body.lab .area-title {
+  position: relative;
+  margin: 0 0 14px;
+  padding-bottom: 9px;
+  border-bottom: 1px solid var(--lab-rule-faint);
+  font-family: var(--lab-display);
+  font-size: 12px;
   font-weight: 700;
+  line-height: 1.2;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--lab-ink-dim);
 }
+body.lab .area-title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 28px;
+  height: 2px;
+  background: var(--hh-gold);
+}
+
+/* ---------- tiles: white cards ---------- */
+body.lab .tile {
+  --accent: var(--lab-ink);
+  background: var(--lab-sheet);
+  border: 1px solid var(--lab-rule-faint);
+  border-radius: var(--lab-radius);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--lab-shadow);
+  color: var(--lab-ink);
+  transform: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+/* The per-tile colour wash. Off. */
+body.lab .tile::before { display: none; }
+body.lab .tile:active { border-color: var(--lab-rule); }
+body.lab .tile:focus-visible { outline: 2px solid var(--hh-gold); outline-offset: 3px; }
+
+body.lab .tile-num {
+  font-family: var(--lab-type);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  color: var(--hh-gold-ink);
+}
 body.lab .tile-title {
+  margin: 0 0 6px;
   font-family: var(--lab-display);
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 700;
+  line-height: 1.15;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--lab-ink);
-  margin: 0 0 6px;
 }
-body.lab .tile.big .tile-title { font-size: 26px; }
+body.lab .tile.big .tile-title { font-size: 24px; }
 body.lab .tile-sub {
   font-family: var(--lab-type);
-  font-size: 12.5px;
-  letter-spacing: 0.02em;
+  font-size: 13.5px;
+  line-height: 1.4;
+  letter-spacing: 0;
   color: var(--lab-ink-dim);
 }
+/* The arrow sits in a small round button that fills black on hover. */
 body.lab .tile-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--lab-rule-faint);
+  border-radius: 50%;
+  background: var(--lab-sheet);
   color: var(--lab-ink);
   font-family: var(--lab-type);
-  font-size: 18px;
+  font-size: 15px;
+  line-height: 1;
+  transform: none;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+/* The base page nudges the arrow on hover; the round button stays put. */
+body.lab .tile:hover .tile-arrow { transform: none; }
+
+/* Hover only where there is a pointer, so a tapped tile does not stay lit
+ * when the page comes back from the browser's cache. */
+@media (hover: hover) {
+  body.lab .tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--hh-gold);
+    box-shadow: var(--hh-shadow);
+  }
+  body.lab .tile:hover .tile-arrow {
+    background: var(--hh-dark-900);
+    border-color: var(--hh-dark-900);
+    color: var(--lab-sheet);
+  }
+}
+
+/* The manual is not a life area: an outline card, quieter than the rest. */
+body.lab .bento-extra .tile {
+  background: transparent;
+  border-color: var(--lab-rule);
+  box-shadow: none;
+}
+@media (hover: hover) {
+  body.lab .bento-extra .tile:hover {
+    background: var(--lab-sheet);
+    border-color: var(--hh-gold);
+  }
 }
 
 @media (max-width: 720px) {
   body.lab .tile.big .tile-title { font-size: 20px; }
 }
-@media (max-width: 480px) {
-  /* The title, a trailing rule and the button share one row on a phone.
-   * Fixed size and tighter tracking so the title never clips; the rule
-   * gives way first. */
-  body.lab .dash-title { font-size: 17px; letter-spacing: 0.12em; gap: 10px; }
-  body.lab .dash-title::before { display: none; }
-  body.lab .dash-title::after { min-width: 0; }
-  body.lab .gear-btn { padding: 9px 12px; }
+@media (max-width: 440px) {
+  body.lab .hub-head { margin-bottom: 24px; }
+  body.lab .areas { gap: 26px; }
+  body.lab .bento-extra { margin-top: 26px; }
+  body.lab .gear-btn { padding: 0 16px; }
+  body.lab .tile { padding: 16px 18px; }
+  body.lab .tile-title { font-size: 17px; }
+}
+/* Keeps the title and the pill on one row down to about 345px wide. */
+@media (max-width: 380px) {
+  body.lab .dash-title { font-size: 17px; letter-spacing: 0.1em; }
+  body.lab .gear-btn { padding: 0 14px; }
 }
 
-/* ---------- settings modal: a sheet lifted off the desk ---------- */
-body.lab .modal { padding: 22px 22px 26px; }
+/* ---------- settings modal ---------- */
+body.lab .modal { padding: 24px 24px 26px; }
+/* On a phone topbar.js makes the modal a full-screen sheet; no frame then. */
+@media (max-width: 480px) {
+  body.lab .modal { border: 0; box-shadow: none; }
+}
 body.lab .modal-head {
-  padding-bottom: 8px;
-  margin-bottom: 18px;
-  border-bottom: 3px double var(--lab-rule);
+  position: relative;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--lab-rule-faint);
+}
+body.lab .modal-head::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 28px;
+  height: 2px;
+  background: var(--hh-gold);
 }
 body.lab .modal-title {
   font-family: var(--lab-display);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--lab-ink);
 }
 body.lab .modal-close {
-  min-width: 40px;
-  min-height: 40px;
-  border: 1px solid var(--lab-rule);
-  border-radius: 2px;
-  background: transparent;
-  color: var(--lab-ink);
-  font-family: var(--lab-type);
-  font-size: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
   padding: 0;
+  border: 1px solid var(--lab-rule-faint);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--lab-ink-dim);
+  font-family: var(--lab-type);
+  font-size: 20px;
+  line-height: 1;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
 }
-body.lab .modal-close:hover { background: var(--lab-ink); color: var(--lab-sheet); }
+body.lab .modal-close:hover {
+  border-color: var(--lab-rule);
+  background: var(--lab-sheet-2);
+  color: var(--lab-ink);
+}
 
 body.lab .field { margin-bottom: 16px; }
 body.lab .field-label {
+  margin-bottom: 7px;
   font-family: var(--lab-type);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--lab-ink-dim);
-  margin-bottom: 4px;
 }
-/* A form field: a line to type on, nothing else. */
+body.lab .field-row { gap: 10px; }
+/* Colours, border and the gold focus ring come from lab-pages.css. */
 body.lab .set-input {
-  padding: 9px 4px;
-  min-height: 40px;
-  font-size: 14.5px;
-  transition: none;
+  min-height: 44px;
+  padding: 10px 12px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Unit and sex choices: typed labels in one box, the chosen one inked in. */
+/* Unit and sex choices: a soft track, the chosen one filled black like a
+ * switch that is on. */
 body.lab .seg {
-  border: 1px solid var(--lab-ink);
-  border-radius: 2px;
-  background: var(--lab-sheet);
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--lab-rule-faint);
+  border-radius: var(--lab-radius-sm);
+  background: var(--lab-sheet-2);
 }
 body.lab .seg button {
-  min-height: 40px;
-  padding: 9px 14px;
-  border-radius: 0;
-  border-left: 1px solid var(--lab-rule-faint);
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: calc(var(--lab-radius-sm) - 3px);
   background: transparent;
   color: var(--lab-ink-dim);
   font-family: var(--lab-type);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  transition: none;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  transition: background-color 0.15s, color 0.15s;
 }
-body.lab .seg button:first-child { border-left: 0; }
+body.lab .seg button:hover { color: var(--lab-ink); }
+/* Both unit toggles the same width, so the height and weight fields line up. */
+body.lab .field-row .seg { min-width: 120px; }
+body.lab .field-row .seg button { flex: 1 1 0; }
 body.lab .seg button.on {
-  background: var(--lab-ink);
+  background: var(--hh-dark-900);
   color: var(--lab-sheet);
 }
 
-/* Save is the one primary action on the page; lab-pages.css inks it. */
+/* Save is the one primary action; lab-pages.css makes it the black pill. */
 body.lab .set-save {
-  min-height: 44px;
-  padding: 12px;
-  margin-top: 4px;
-  box-shadow: none;
-  transition: none;
+  min-height: 46px;
+  margin-top: 8px;
+  padding: 0 18px;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  transition: background-color 0.15s, border-color 0.15s;
 }
 body.lab .set-save:active { transform: none; }
 body.lab .set-status {
+  min-height: 16px;
+  margin-top: 10px;
   font-family: var(--lab-type);
   font-size: 11px;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--acc-done);
 }

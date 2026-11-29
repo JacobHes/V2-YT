@@ -158,6 +158,8 @@ body.lab .quick-add-btn {
   -webkit-tap-highlight-color: transparent;
 }
 body.lab button:focus-visible { outline: 2px solid var(--hh-gold); outline-offset: 2px; }
+/* The generic button rule above outranks .lab-btn by specificity; keep those pills round. */
+body.lab .lab-btn { border-radius: 999px; }
 body.lab .gm-add,
 body.lab .add-btn,
 body.lab .quick-add-btn,

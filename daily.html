@@ -5,7 +5,7 @@
 <script src="/api/config"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#E6DBC2">
+<meta name="theme-color" content="#121316">
 <title>Daily Tracker</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js" defer></script>
@@ -356,57 +356,6 @@ html, body {
 .sm-cost { display: flex; align-items: baseline; justify-content: space-between; margin-top: 8px; }
 .sm-cost-label { font-size: 10px; letter-spacing: 0.04em; color: var(--text-4); }
 .sm-cost-val { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--warn); font-variant-numeric: tabular-nums; }
-
-/* ===== Lab theme: what lab-daily.css cannot know about =====
- * These sit after the stylesheet link, so an equal-specificity rule here wins.
- * Everything below is paper, typewriter ink and one stamp red, per lab-theme.
- */
-/* The day navigator, off today: the pill is framed in stamp red and the label
- * reads as a way back rather than as a date that changed by itself. */
-body.lab .day-label { line-height: 1.15; }
-body.lab .day-label:not(.is-today) { color: var(--lab-red); }
-body.lab .day-label:not(.is-today) .day-label-sub { color: var(--lab-ink-dim); }
-body.lab .day-label:not(.is-today):hover { background: var(--lab-red); color: var(--lab-sheet); }
-body.lab .day-label:not(.is-today):hover .day-label-sub { color: var(--lab-sheet); }
-body.lab .day-pill.is-off-today { border-color: var(--lab-red); }
-
-/* The finished counter is long, so the head is allowed a second line. */
-body.lab .d30-head { flex-wrap: wrap; gap: 4px 12px; }
-body.lab .d30-daynum.is-finished { color: var(--lab-ink); }
-
-/* A cell carries two lines now, so it needs more than the 40px floor. */
-body.lab .d30-cell { min-height: 46px; padding: 5px 2px; gap: 1px; }
-body.lab .d30-cell-n,
-body.lab .d30-cell-d { color: inherit; }
-/* Hierarchy by weight, not by colour, because the theme's contrast floor rules
- * colour out. Both lines were 700, which left 28 of the 30 cells an unlabelled
- * pair of numbers: "12 / 20" read as plausibly Dec 20 as day 12, the 20th.
- * The challenge day keeps the bold; the calendar date sits under it in the
- * body weight, still full ink and still 10.5px, so nothing drops below floor. */
-body.lab .d30-cell-n { font-weight: 700; }
-body.lab .d30-cell-d { font-weight: 400; }
-/* A date not yet reached is still information, so it is read in ink, not pencil. */
-body.lab .d30-cell.future { color: var(--lab-ink-dim); }
-body.lab .d30-cell.is-today { box-shadow: inset 0 -3px 0 var(--lab-ink); }
-body.lab .d30-cell.p75.is-today,
-body.lab .d30-cell.p100.is-today { box-shadow: inset 0 -3px 0 var(--lab-sheet); }
-
-body.lab .d30-key { font-family: var(--lab-type); font-size: 10.5px; letter-spacing: 0.06em; color: var(--lab-ink-dim); }
-body.lab .d30-key-mark { background: var(--lab-sheet); border: 1px solid var(--lab-rule-faint); }
-body.lab .d30-key-mark.k-view { border-color: var(--lab-ink); outline: 2px solid var(--lab-ink); outline-offset: 1px; }
-body.lab .d30-key-mark.k-today { box-shadow: inset 0 -3px 0 var(--lab-ink); }
-
-body.lab .d30-done {
-  border: 1px solid var(--lab-rule);
-  background: var(--lab-sheet-2);
-  padding: 13px 13px 15px;
-}
-body.lab .d30-done-stamp { font-family: var(--lab-display); color: var(--lab-red); mix-blend-mode: multiply; }
-body.lab .d30-done-when {
-  font-family: var(--lab-type); font-size: 11px; font-weight: 700;
-  letter-spacing: 0.14em; text-transform: uppercase; color: var(--lab-ink);
-}
-body.lab .d30-done-line { font-family: var(--lab-type); font-size: 13px; line-height: 1.5; color: var(--lab-ink); }
 </style>
 </head>
 <body class="lab">
@@ -438,7 +387,7 @@ body.lab .d30-done-line { font-family: var(--lab-type); font-size: 13px; line-he
         <span class="d30-done-when" id="d30DoneWhen"></span>
       </div>
       <p class="d30-done-line" id="d30DoneLine"></p>
-      <button type="button" class="lab-btn d30-done-btn" id="d30Restart">Start new 30 days</button>
+      <button type="button" class="lab-btn lab-btn-primary d30-done-btn" id="d30Restart">Start new 30 days</button>
     </div>
     <div class="d30-top">
       <div class="d30-ring">

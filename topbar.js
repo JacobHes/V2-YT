@@ -88,7 +88,7 @@
   padding: max(14px, env(safe-area-inset-top)) 0 max(18px, env(safe-area-inset-bottom));
   background: var(--lab-board, #1E2822);
   border-left: 1px solid rgba(233, 226, 208, 0.12);
-  box-shadow: -12px 0 40px rgba(0, 0, 0, 0.45);
+  box-shadow: none;   /* only while open: closed, it sits just off-screen and its shadow leaked onto every page */
   font-family: var(--lab-type, 'American Typewriter', 'Courier New', monospace);
   color: var(--lab-chalk, #E9E2D0);
   transform: translateX(100%);
@@ -97,7 +97,7 @@
   overscroll-behavior: contain;
 }
 body.nav-open .nav-backdrop { opacity: 1; pointer-events: auto; }
-body.nav-open .nav-drawer { transform: translateX(0); }
+body.nav-open .nav-drawer { transform: translateX(0); box-shadow: -12px 0 40px rgba(0, 0, 0, 0.45); }
 body.nav-open { overflow: hidden; }
 .nav-head {
   display: flex; align-items: center; justify-content: space-between;

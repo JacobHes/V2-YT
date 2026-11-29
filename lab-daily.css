@@ -1,190 +1,256 @@
 /* =============================================================
- * Lab theme applied to daily.html.
+ * daily.html in the HesHigher look.
  *
  * Every rule sits under body.lab, so removing that one class returns the
  * page to its previous look. Nothing here renames or removes a selector the
  * page's JavaScript renders; it only restyles what already exists.
  *
  * lab-pages.css has already retuned the --bg / --text-1..4 / --good --warn
- * --bad --accent family, so most of the palette arrives before a rule here
- * runs. The accent is Prussian blue (--acc-mover) throughout: the ring, the
- * habit bars, the day number, the strip tints.
+ * --bad --accent family and given cards, fields, buttons and checkboxes
+ * their shared look, so this file only shapes what is particular to the
+ * page. Data marks (the ring, the habit bars, completed days) are
+ * near-black (--acc-mover). Gold marks today, the day counter and the
+ * energy peak, and nothing else.
  *
  * Requires lab-theme.css and lab-pages.css to be loaded first.
  * ============================================================= */
 
-/* ---------- desk ---------- */
-body.lab .shell { padding-bottom: 24px; }
+/* ---------- page ---------- */
+body.lab .shell { padding-bottom: 32px; }
 
-/* ---------- day navigator: a typed date in a box ---------- */
+/* ---------- day navigator: a segmented pill ----------
+ * A grey track carrying the arrows, the day as the raised segment in the
+ * middle. Off today the track turns gold and the middle segment names the
+ * day on screen over "Back to today", which is itself the one tap back. */
 body.lab .day-pill {
-  gap: 0;
-  padding: 0;
-  border: 1px solid var(--lab-ink);
-  border-radius: 2px;
-  background: var(--lab-sheet);
+  align-items: stretch;
+  gap: 2px;
+  padding: 3px;
+  margin-bottom: 16px;
+  border: 1px solid var(--lab-rule-faint);
+  border-radius: 999px;
+  background: var(--lab-sheet-2);
   color: var(--lab-ink);
   font-family: var(--lab-type);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
+  transition: background 0.15s, border-color 0.15s;
 }
+/* The arrows are drawn as chevrons: the ‹ › glyphs render too small to
+ * read at any size that fits the pill. The text stays for the button. */
 body.lab .day-nav {
-  min-width: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
   min-height: 40px;
-  padding: 0 10px;
-  border-radius: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
   color: var(--lab-ink);
-  font-size: 18px;
+  font-size: 0;
+  line-height: 0;
+  transition: background 0.15s, color 0.15s;
 }
-body.lab .day-nav:hover:not(:disabled) { background: var(--lab-ink); color: var(--lab-sheet); }
-body.lab .day-nav:disabled { opacity: 0.3; }
+body.lab .day-nav::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  border-radius: 1px;
+  transform: translateX(2px) rotate(45deg);
+}
+body.lab .day-nav:last-child::before { transform: translateX(-2px) rotate(-135deg); }
+body.lab .day-nav:hover:not(:disabled) { background: var(--lab-sheet); color: var(--lab-ink); }
+body.lab .day-nav:disabled { opacity: 1; color: var(--lab-rule); cursor: default; }
 body.lab .day-label {
-  padding: 0 10px;
-  min-width: 128px;
-  border-left: 1px solid var(--lab-rule);
-  border-right: 1px solid var(--lab-rule);
-  line-height: 40px;
+  min-width: 132px;
+  padding: 0 18px;
+  border: 1px solid var(--lab-rule-faint);
+  border-radius: 999px;
+  background: var(--lab-sheet);
+  box-shadow: var(--lab-shadow);
+  color: var(--lab-ink);
+  line-height: 1.15;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
 }
-body.lab .day-label.is-today { color: var(--acc-done); }
+/* Today wears the same gold dot as today's cell on the strip. */
+body.lab .day-label.is-today { color: var(--lab-ink); }
+body.lab .day-label.is-today .day-label-main { display: inline-flex; align-items: center; gap: 8px; }
+body.lab .day-label.is-today .day-label-main::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--hh-gold);
+}
+body.lab .day-label-sub { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; }
+body.lab .day-pill.is-off-today { border-color: var(--hh-gold); background: var(--hh-gold-soft); }
+body.lab .day-label:not(.is-today) .day-label-sub { color: var(--hh-gold-ink); }
+body.lab .day-label:not(.is-today):hover { background: var(--hh-dark-900); border-color: var(--hh-dark-900); color: var(--lab-sheet); }
+body.lab .day-label:not(.is-today):hover .day-label-sub { color: var(--hh-gold); }
 
-/* ---------- header: the title on a rule, the saved stamp ---------- */
-body.lab .header { gap: 12px; }
+/* ---------- header: the title and the saved pill ---------- */
+body.lab .header { gap: 12px; margin-bottom: 18px; }
 body.lab .title { margin: 0; }
-/* Saved is a state, so it gets a stamp. The page fades it in and out. */
+/* Saved is a state, so it gets a pill. The page fades it in and out. */
 body.lab .saved-flag {
-  display: inline-block;
-  padding: 3px 9px 2px;
-  border: 2px solid currentColor;
-  border-radius: 3px;
-  font-family: var(--lab-display);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--hh-dark-900);
+  color: var(--lab-chalk);
+  font-family: var(--lab-type);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  line-height: 1.1;
-  color: var(--acc-done);
-  transform: rotate(-4deg);
-  mix-blend-mode: multiply;
+  line-height: 1.2;
   white-space: nowrap;
 }
-body.lab .saved-flag.show { opacity: 0.9; }
+body.lab .saved-flag.show { opacity: 1; }
 
-/* ---------- section eyebrows: a poster label between two rules ---------- */
-body.lab .divider { border-top: 0; margin: 24px 0 14px; }
-body.lab .divider::before,
-body.lab .divider::after { background: var(--lab-rule); }
+/* ---------- section heads: a gold dash, the name, a hairline ---------- */
+body.lab .divider { gap: 12px; margin: 30px 0 12px; border-top: 0; }
+body.lab .divider::before { flex: 0 0 18px; height: 2px; border-radius: 2px; background: var(--hh-gold); }
+body.lab .divider::after { height: 1px; background: var(--lab-rule-faint); }
 body.lab .divider span {
   font-family: var(--lab-display);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--lab-ink);
 }
 
-/* ---------- sheets ---------- */
-body.lab .card { padding: 18px 18px 16px; }
+/* ---------- cards ---------- */
+body.lab .card { padding: 20px 20px 18px; }
+body.lab #habitList { padding-top: 6px; padding-bottom: 6px; }
+body.lab #histList { padding: 8px 10px; }
 body.lab .d30-card {
+  padding: 22px 22px 20px;
   background: var(--lab-sheet);
-  border: 1px solid var(--lab-rule);
-  border-radius: 0;
-  box-shadow:
-    2px 2px 0 var(--lab-sheet-2),
-    3px 3px 0 var(--lab-rule-faint);
-  padding: 18px 18px 16px;
+  border: 1px solid var(--lab-rule-faint);
+  border-radius: var(--lab-radius);
+  box-shadow: var(--lab-shadow);
 }
 
-/* ---------- form fields: a typed label over a line ---------- */
+/* ---------- form fields ---------- */
+body.lab .field { gap: 7px; margin-bottom: 14px; }
+/* Rows are spaced by the field's own margin, so a grid that wraps to a
+ * second line on a phone keeps the same rhythm as the rows around it. */
+body.lab .field-row,
+body.lab .field-row-3 { gap: 0 12px; }
+/* The last row of a card closes on the card's own padding. */
+body.lab .card > .field:last-child,
+body.lab .card > :last-child > .field { margin-bottom: 0; }
 body.lab .field label {
   font-family: var(--lab-type);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--lab-ink-dim);
 }
 body.lab .input-wrap input {
-  min-height: 40px;
-  padding: 9px 4px;
-  font-size: 14.5px;
+  min-height: 44px;
+  padding: 10px 12px;
+  font-size: 15px;
 }
-body.lab .input-wrap input[type="number"] { padding-right: 36px; }
-body.lab .input-wrap input:focus { border-color: var(--lab-rule); box-shadow: inset 0 -1px 0 var(--lab-ink); }
+body.lab .input-wrap input[type="number"] { padding-right: 46px; font-variant-numeric: tabular-nums; }
 /* The unit is information, so it is read in ink, not pencil. */
 body.lab .unit {
-  right: 4px;
+  right: 12px;
   font-family: var(--lab-type);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   color: var(--lab-ink-dim);
 }
 
-/* ---------- sleep readout: an inset on the sheet ---------- */
+/* ---------- sleep readout: an inset on the card ---------- */
 body.lab .sleep-readout {
+  align-items: center;
+  margin-top: 2px;
+  padding: 12px 14px;
   background: var(--lab-sheet-2);
   border: 1px solid var(--lab-rule-faint);
-  border-radius: 0;
-  padding: 10px 12px;
+  border-radius: var(--lab-radius-sm);
 }
 body.lab .sleep-readout .sleep-label {
   font-family: var(--lab-type);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   color: var(--lab-ink-dim);
 }
 body.lab .sleep-readout .sleep-val {
   font-family: var(--lab-display);
   font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
   color: var(--lab-ink);
 }
 body.lab .sleep-readout .sleep-val.empty { color: var(--lab-pencil); }
 
 /* ---------- social total ---------- */
-body.lab .sm-total { border-top: 1px solid var(--lab-rule-faint); }
+body.lab .sm-total { align-items: center; margin-top: 2px; padding-top: 14px; border-top: 1px solid var(--lab-rule-faint); }
 body.lab .sm-total-label,
 body.lab .sm-cost-label {
   font-family: var(--lab-type);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--lab-ink-dim);
 }
 body.lab .sm-total-val {
   font-family: var(--lab-display);
-  font-size: 18px;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--lab-ink);
 }
+body.lab .sm-cost { align-items: center; margin-top: 6px; }
 body.lab .sm-cost-val {
   font-family: var(--lab-type);
   font-size: 13px;
-  color: var(--acc-prep);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--hh-gold-ink);
 }
 
-/* ---------- the switch, drawn on the page's own tick buttons ----------
- * The habit tick and the D30 "Plan" tick are <button>s that toggle a class.
- * They are restyled to read as the theme's pill switch: paper off, green on.
- * Label left, switch right, the way .lab-switch-row lays it out. */
+/* ---------- rows: a label left, its control right ---------- */
 body.lab .habit,
 body.lab .d30-hrow {
   justify-content: space-between;
-  min-height: 44px;
-  padding: 6px 0;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 0;
   border-bottom: 1px solid var(--lab-rule-faint);
 }
+body.lab .habit:last-child,
+body.lab .d30-hrow:last-child { border-bottom: 0; }
 body.lab .habit-name,
 body.lab .d30-hname {
   flex: 1 1 auto;
   min-width: 0;
   order: 1;
   font-family: var(--lab-type);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 400;
   color: var(--lab-ink);
 }
+
+/* ---------- the switch, drawn on the page's own tick buttons ----------
+ * The habit tick and the D30 "Plan" tick are <button>s that toggle a class.
+ * They are drawn as the shared .lab-switch: grey off, near-black on. */
 body.lab .habit-check,
 body.lab .d30-check.clickable {
   appearance: none;
@@ -196,7 +262,7 @@ body.lab .d30-check.clickable {
   height: 26px;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--lab-rule);
+  border: 0;
   border-radius: 13px;
   background: var(--lab-paper-deep);
   color: transparent;
@@ -204,215 +270,328 @@ body.lab .d30-check.clickable {
   line-height: 0;
   box-shadow: none;
   cursor: pointer;
-  transition: background 0.18s, border-color 0.18s;
+  transition: background 0.18s;
 }
 body.lab .habit-check::after,
 body.lab .d30-check.clickable::after {
   content: '';
   position: absolute;
-  top: 2px;
-  left: 2px;
+  top: 3px;
+  left: 3px;
   width: 20px;
   height: 20px;
   border-radius: 50%;
   background: var(--lab-sheet);
-  border: 1px solid var(--lab-rule);
-  box-sizing: border-box;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 1px 3px rgba(18, 19, 22, 0.25);
   transition: transform 0.18s;
 }
-body.lab .habit-check:hover,
-body.lab .d30-check.clickable:hover { border-color: var(--lab-ink-dim); }
 body.lab .habit-check.checked,
 body.lab .d30-check.clickable.on {
   background: var(--lab-switch-on);
-  border-color: var(--lab-switch-on);
   color: transparent;
   box-shadow: none;
 }
 body.lab .habit-check.checked::after,
-body.lab .d30-check.clickable.on::after { transform: translateX(20px); border-color: transparent; }
+body.lab .d30-check.clickable.on::after { transform: translateX(20px); }
 
 /* ---------- DISCIPLINED30 ---------- */
+/* The finished counter is long, so the head may take a second line. */
 body.lab .d30-head {
-  padding-bottom: 8px;
-  margin-bottom: 14px;
-  border-bottom: 3px double var(--lab-rule);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--lab-rule-faint);
 }
 body.lab .d30-name {
   font-family: var(--lab-display);
   font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.16em;
   color: var(--lab-ink);
 }
 body.lab .d30-daynum {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--hh-gold-soft);
+  color: var(--lab-ink);
   font-family: var(--lab-type);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
   text-transform: uppercase;
-  color: var(--acc-mover);
+  font-variant-numeric: tabular-nums;
 }
+body.lab .d30-daynum.is-finished { background: var(--lab-sheet-2); color: var(--lab-ink); }
 
-/* The ring: ink on paper. Prussian blue over a faint track, square ends. */
-body.lab .d30-ring-bg { stroke: var(--lab-rule-faint); }
-body.lab .d30-ring-fill { stroke: var(--acc-mover); stroke-linecap: butt; filter: none; }
+/* The ring: a grey track, the average in near-black. */
+body.lab .d30-top { gap: 22px; }
+body.lab .d30-ring-bg { stroke: var(--lab-paper-deep); }
+body.lab .d30-ring-fill { stroke: var(--acc-mover); stroke-linecap: round; filter: none; }
 body.lab .d30-ring-pct {
   font-family: var(--lab-display);
   font-size: 22px;
+  font-weight: 700;
   color: var(--lab-ink);
 }
 body.lab .d30-ring-sub {
+  margin-top: 4px;
   font-family: var(--lab-type);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
   color: var(--lab-ink-dim);
 }
 
-/* Per-habit bars: a ruled track, a solid fill. */
+/* Per-habit bars: a grey track, a near-black fill. */
+body.lab .d30-bar-row { gap: 10px; margin-bottom: 9px; }
+body.lab .d30-bar-row:last-child { margin-bottom: 0; }
 body.lab .d30-bar-name {
   font-family: var(--lab-type);
-  font-size: 10.5px;
-  letter-spacing: 0.06em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   color: var(--lab-ink-dim);
 }
 body.lab .d30-bar-track {
-  height: 8px;
-  border-radius: 0;
-  background: var(--lab-sheet-2);
-  border: 1px solid var(--lab-rule-faint);
-  box-sizing: border-box;
+  height: 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lab-paper-deep);
 }
-body.lab .d30-bar-fill { border-radius: 0; background: var(--acc-mover); }
+body.lab .d30-bar-fill { border-radius: 999px; background: var(--acc-mover); }
 body.lab .d30-bar-pct {
+  width: 36px;
   font-family: var(--lab-type);
-  font-size: 10.5px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
   color: var(--lab-ink);
 }
 /* On a desk there is room for the whole habit name beside its bar. */
 @media (min-width: 600px) {
-  body.lab .d30-bar-name { width: 128px; }
+  body.lab .d30-bar-name { width: 140px; }
 }
 
 /* Today's five. */
-body.lab .d30-today { border-top: 1px solid var(--lab-rule-faint); }
+body.lab .d30-today { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--lab-rule-faint); }
+body.lab .d30-today-head { align-items: center; margin-bottom: 2px; }
 body.lab .d30-today-label {
   font-family: var(--lab-type);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
   color: var(--lab-ink-dim);
 }
 body.lab .d30-today-pct {
   font-family: var(--lab-type);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
   color: var(--lab-ink);
 }
 body.lab .d30-hrow.is-done .d30-hname { color: var(--acc-done); }
-/* A timed habit's tick is read-only: it inks itself when the minutes reach
- * the goal. A tally box beside the minutes, not a switch. */
+/* A timed habit's tick is read-only: it fills itself when the minutes reach
+ * the goal. The shared checkbox, beside the minutes, not a switch. */
 body.lab .d30-check:not(.clickable) {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
   order: 2;
-  width: 18px;
-  height: 18px;
-  margin-right: 10px;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0 12px 0 0;
   padding: 0;
-  border: 1px solid var(--lab-ink);
-  border-radius: 2px;
+  border: 1.5px solid var(--lab-pencil);
+  border-radius: 6px;
   background: var(--lab-sheet);
   color: transparent;
-  font-family: var(--lab-type);
-  font-size: 12px;
-  line-height: 1;
+  font-size: 0;
+  line-height: 0;
   box-shadow: none;
   cursor: default;
   opacity: 1;
 }
-body.lab .d30-check:not(.clickable).on { background: var(--lab-ink); border-color: var(--lab-ink); color: var(--lab-sheet); box-shadow: none; }
-body.lab .d30-min-wrap { order: 3; gap: 5px; }
+body.lab .d30-check:not(.clickable).on { background: var(--hh-dark-900); border-color: var(--hh-dark-900); color: transparent; box-shadow: none; }
+body.lab .d30-check:not(.clickable).on::after {
+  content: '';
+  position: absolute;
+  left: 6px;
+  top: 2px;
+  width: 5px;
+  height: 10px;
+  border: solid var(--lab-sheet);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+body.lab .d30-min-wrap { order: 3; gap: 6px; }
 body.lab .d30-min {
-  width: 58px;
+  width: 64px;
   min-height: 40px;
-  padding: 9px 4px;
-  font-size: 14.5px;
+  padding: 8px 10px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
 }
 body.lab .d30-min-unit {
   font-family: var(--lab-type);
-  font-size: 10.5px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--lab-ink-dim);
+}
+
+/* The 30-day strip. Empty is a grey field, part-done steps darker through
+ * greys, complete is near-black. The day on screen has a black ring around
+ * it; today has a gold bar under its date. Future days are outlined only.
+ * Each cell carries two lines, the challenge day over its calendar date:
+ * hierarchy by weight, not by colour, and nothing under 11px. */
+body.lab .d30-strip { gap: 6px; margin-top: 18px; }
+body.lab .d30-cell {
+  position: relative;
+  min-height: 50px;
+  padding: 6px 2px 8px;
+  gap: 2px;
+  border: 1px solid var(--lab-rule-faint);
+  border-radius: var(--lab-radius-sm);
+  background: var(--lab-sheet-2);
+  box-shadow: none;
+  color: var(--lab-ink-dim);
+  font-family: var(--lab-type);
+  transition: border-color 0.15s;
+}
+body.lab .d30-cell-n,
+body.lab .d30-cell-d { color: inherit; }
+body.lab .d30-cell-n { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+body.lab .d30-cell-d { font-size: 11px; font-weight: 400; }
+body.lab .d30-cell.p25  { background: color-mix(in srgb, var(--acc-mover) 12%, var(--lab-sheet)); border-color: transparent; color: var(--lab-ink); }
+body.lab .d30-cell.p50  { background: color-mix(in srgb, var(--acc-mover) 26%, var(--lab-sheet)); border-color: transparent; color: var(--lab-ink); }
+body.lab .d30-cell.p75  { background: color-mix(in srgb, var(--acc-mover) 62%, var(--lab-sheet)); border-color: transparent; color: var(--lab-sheet); }
+body.lab .d30-cell.p100 { background: var(--acc-mover); border-color: var(--acc-mover); color: var(--lab-sheet); }
+/* A date not yet reached is still information, so it is read in ink. */
+body.lab .d30-cell.future { opacity: 1; background: transparent; border-color: var(--lab-rule-faint); color: var(--lab-ink-dim); }
+body.lab .d30-cell.tappable:hover { border-color: var(--lab-ink); }
+body.lab .d30-cell.current { outline: 2px solid var(--hh-dark-900); outline-offset: 2px; }
+body.lab .d30-cell.is-today { box-shadow: none; }
+body.lab .d30-cell.is-today::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  width: 16px;
+  height: 3px;
+  margin-left: -8px;
+  border-radius: 2px;
+  background: var(--hh-gold);
+}
+
+/* The key names the two marks. */
+body.lab .d30-key {
+  gap: 8px 18px;
+  margin-top: 14px;
+  font-family: var(--lab-type);
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  color: var(--lab-ink-dim);
+}
+body.lab .d30-key-mark {
+  position: relative;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--lab-rule-faint);
+  border-radius: 5px;
+  background: var(--lab-sheet-2);
+}
+body.lab .d30-key-mark.k-view { border-color: var(--lab-rule-faint); outline: 2px solid var(--hh-dark-900); outline-offset: 1px; }
+body.lab .d30-key-mark.k-today { box-shadow: none; }
+body.lab .d30-key-mark.k-today::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 10px;
+  height: 3px;
+  margin-left: -5px;
+  border-radius: 2px;
+  background: var(--hh-gold);
+}
+
+/* The window has ended: an inset that says so, how it went, and offers the
+ * next one. The badge is the shared stamp, a pill. */
+body.lab .d30-done {
+  margin: 0 0 20px;
+  padding: 14px 16px 16px;
+  border: 1px solid var(--lab-rule-faint);
+  border-radius: var(--lab-radius-sm);
+  background: var(--lab-sheet-2);
+}
+body.lab .d30-done-head { gap: 8px 12px; margin-bottom: 10px; }
+body.lab .d30-done-stamp {
+  padding: 4px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-family: var(--lab-display);
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--lab-ink-dim);
+  line-height: 1.2;
+  color: var(--lab-red);
+  transform: none;
 }
-
-/* The 30-day strip: tally cells. Empty is paper, part-done is a tint of the
- * accent stepping darker, complete is stamped green. The day being viewed
- * has an ink frame; days not yet reached are pencilled in with a dashed edge.
- * Cells are taller than wide so a thumb has 40px to land on. */
-body.lab .d30-strip { gap: 4px; margin-top: 14px; }
-body.lab .d30-cell {
-  aspect-ratio: auto;
-  min-height: 40px;
-  border-radius: 0;
-  background: var(--lab-sheet);
-  border: 1px solid var(--lab-rule-faint);
+body.lab .d30-done-when {
   font-family: var(--lab-type);
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--lab-ink-dim);
-  box-sizing: border-box;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lab-ink);
 }
-body.lab .d30-cell.p25  { background: color-mix(in srgb, var(--acc-mover) 30%, var(--lab-sheet)); border-color: var(--lab-rule-faint); color: var(--lab-ink); }
-body.lab .d30-cell.p50  { background: color-mix(in srgb, var(--acc-mover) 45%, var(--lab-sheet)); border-color: transparent; color: var(--lab-ink); }
-body.lab .d30-cell.p75  { background: color-mix(in srgb, var(--acc-mover) 72%, var(--lab-sheet)); border-color: transparent; color: var(--lab-sheet); }
-body.lab .d30-cell.p100 { background: var(--acc-done); border-color: var(--acc-done); color: var(--lab-sheet); }
-body.lab .d30-cell.future { opacity: 1; background: transparent; border: 1px dashed var(--lab-rule-faint); color: var(--lab-pencil); }
-body.lab .d30-cell.current { border-color: var(--lab-ink); outline: 2px solid var(--lab-ink); outline-offset: 1px; }
-body.lab .d30-cell.tappable:hover { border-color: var(--lab-ink); }
+body.lab .d30-done-line { margin: 0 0 14px; font-family: var(--lab-type); font-size: 14px; line-height: 1.5; color: var(--lab-ink); }
+body.lab .d30-done-btn { border-radius: 999px; }
 
-/* ---------- energy curve: a segmented typed control ---------- */
-body.lab .en-row { padding: 8px 0; border-bottom: 1px solid var(--lab-rule-faint); }
+/* ---------- energy curve: a segmented pill per slot ---------- */
+body.lab .en-row { gap: 12px; min-height: 56px; padding: 8px 0; border-bottom: 1px solid var(--lab-rule-faint); }
+body.lab .en-row:last-child { border-bottom: 0; }
 body.lab .en-label {
   font-family: var(--lab-type);
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 400;
   color: var(--lab-ink);
 }
 body.lab .en-btns {
   display: inline-flex;
-  gap: 0;
-  border: 1px solid var(--lab-ink);
-  border-radius: 2px;
-  background: var(--lab-sheet);
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--lab-rule-faint);
+  border-radius: 999px;
+  background: var(--lab-sheet-2);
 }
 body.lab .en-btn {
-  min-height: 40px;
-  padding: 0 13px;
+  min-height: 36px;
+  padding: 0 16px;
   border: 0;
-  border-left: 1px solid var(--lab-ink);
-  border-radius: 0;
+  border-radius: 999px;
   background: transparent;
   color: var(--lab-ink-dim);
   font-family: var(--lab-type);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   transition: background 0.15s, color 0.15s;
 }
-body.lab .en-btn:first-child { border-left: 0; }
-body.lab .en-btn:hover { background: var(--lab-sheet-2); color: var(--lab-ink); }
-/* The chosen level is inked in its own colour. */
-body.lab .en-btn.low.on  { background: var(--lab-red);  border-color: var(--lab-ink); color: var(--lab-sheet); }
-body.lab .en-btn.med.on  { background: var(--acc-prep); border-color: var(--lab-ink); color: var(--lab-sheet); }
-body.lab .en-btn.high.on { background: var(--acc-done); border-color: var(--lab-ink); color: var(--lab-sheet); }
+body.lab .en-btn:hover { background: var(--lab-sheet); color: var(--lab-ink); }
+/* The chosen level is the filled segment; its position says which. */
+body.lab .en-btn.low.on,
+body.lab .en-btn.med.on,
+body.lab .en-btn.high.on { background: var(--hh-dark-900); color: var(--lab-sheet); box-shadow: none; }
 
-body.lab .peak-readout { margin-top: 16px; }
-body.lab .peak-line { font-family: var(--lab-type); font-size: 14.5px; line-height: 1.5; color: var(--lab-ink); }
-body.lab .peak-line .peak-window { color: var(--acc-done); }
+body.lab .peak-readout { margin-top: 10px; padding-top: 16px; border-top: 1px solid var(--lab-rule-faint); }
+body.lab .peak-line { margin-bottom: 14px; font-family: var(--lab-type); font-size: 15px; line-height: 1.5; color: var(--lab-ink); }
+body.lab .peak-line .peak-window { color: var(--hh-gold-ink); font-weight: 700; }
 body.lab .peak-hint {
   font-family: var(--lab-type);
   font-size: 13px;
@@ -420,42 +599,89 @@ body.lab .peak-hint {
   line-height: 1.5;
   color: var(--lab-ink-dim);
 }
-body.lab .peak-bar-label { font-family: var(--lab-type); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--lab-ink-dim); }
-body.lab .peak-bar-track {
-  height: 8px;
-  border-radius: 0;
-  background: var(--lab-sheet-2);
-  border: 1px solid var(--lab-rule-faint);
-  box-sizing: border-box;
-}
-body.lab .peak-bar-fill { border-radius: 0; background: var(--acc-mover); }
-body.lab .peak-bar-fill.is-peak { background: var(--acc-done); }
-body.lab .peak-bar-val { font-family: var(--lab-type); font-size: 11px; color: var(--lab-ink); }
-
-/* ---------- past days: a ledger ---------- */
-body.lab .hist-row {
-  padding: 10px 4px;
-  border-radius: 0;
-  border-bottom: 1px solid var(--lab-rule-faint);
-  font-family: var(--lab-type);
-  font-size: 13px;
-}
-body.lab .hist-row:hover { background: var(--lab-sheet-2); }
-body.lab .hist-row:hover .hist-date { color: var(--lab-ink); }
-body.lab .hist-date { font-family: var(--lab-type); font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--lab-ink-dim); }
-body.lab .hist-stats { font-family: var(--lab-type); font-size: 12px; color: var(--lab-ink-dim); }
-body.lab .hist-stats .hist-stat { color: var(--lab-ink-dim); }
-body.lab .hist-stats .hist-stat b { color: var(--lab-ink); }
-body.lab .hist-exec { font-family: var(--lab-display); font-size: 14px; color: var(--lab-ink); }
-body.lab .hist-empty {
+body.lab .peak-bar-row { gap: 12px; margin-bottom: 10px; }
+body.lab .peak-bar-row:last-child { margin-bottom: 0; }
+body.lab .peak-bar-label {
   font-family: var(--lab-type);
   font-size: 11px;
-  font-style: normal;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--lab-ink-dim);
 }
+body.lab .peak-bar-track {
+  height: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lab-paper-deep);
+}
+body.lab .peak-bar-fill { border-radius: 999px; background: var(--acc-mover); }
+body.lab .peak-bar-fill.is-peak { background: var(--hh-gold); }
+body.lab .peak-bar-val {
+  font-family: var(--lab-type);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--lab-ink);
+}
 
-@media (prefers-reduced-motion: reduce) {
-  body.lab * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+/* ---------- past days: rows that open their day ----------
+ * The hairline is drawn inset, so a row's rounded hover never bends it. */
+body.lab .hist-row {
+  position: relative;
+  padding: 12px 10px;
+  border: 0;
+  border-radius: var(--lab-radius-sm);
+  font-family: var(--lab-type);
+  font-size: 13px;
+  transition: background 0.15s;
+}
+body.lab .hist-row::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 1px;
+  background: var(--lab-rule-faint);
+}
+body.lab .hist-row:last-child::after,
+body.lab .hist-row:hover::after { display: none; }
+body.lab .hist-row:hover { background: var(--lab-sheet-2); }
+body.lab .hist-row:hover .hist-date { color: var(--lab-ink); }
+body.lab .hist-date {
+  font-family: var(--lab-type);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lab-ink-dim);
+}
+body.lab .hist-stats { gap: 4px 14px; font-family: var(--lab-type); font-size: 13px; color: var(--lab-ink-dim); }
+body.lab .hist-stats .hist-stat { color: var(--lab-ink-dim); }
+body.lab .hist-stats .hist-stat b { color: var(--lab-ink); font-weight: 700; }
+body.lab .hist-exec {
+  font-family: var(--lab-display);
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--lab-ink);
+}
+body.lab .hist-empty {
+  padding: 10px;
+  font-family: var(--lab-type);
+  font-size: 13px;
+  font-style: normal;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--lab-ink-dim);
+}
+
+/* ---------- phone ---------- */
+@media (max-width: 520px) {
+  body.lab .card { padding: 18px 16px 16px; }
+  body.lab #habitList { padding-top: 4px; padding-bottom: 4px; }
+  body.lab #histList { padding: 6px; }
+  body.lab .d30-card { padding: 18px 16px 16px; }
+  body.lab .d30-top { gap: 16px; }
 }
