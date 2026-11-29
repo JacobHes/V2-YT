@@ -1,5 +1,5 @@
 /* =============================================================
- * Lab theme applied to track.html.
+ * HesHigher look applied to track.html (the Timer).
  *
  * Every rule sits under body.lab, so dropping that one class returns the
  * page to its previous look. Nothing here renames or removes a selector the
@@ -7,257 +7,302 @@
  *
  * Requires lab-theme.css and lab-pages.css before it. The shared layer
  * already carries the ground, the cards, the titles, the typed inputs and
- * the generic button reset. This file covers the timer, the project
- * switches, the bars, the session rows, the manual-entry form, the calendar
- * heat and the manage panel.
+ * the button reset. This file covers the timer, the project chips, the
+ * bars, the session rows, the manual-entry form, the calendar heat and the
+ * manage panel.
+ *
+ * Projects carry the user's own colours. Those stay as identity marks
+ * (dots, bar fills, swatches); everything around them is ink, grey and
+ * white, and the brand gold is kept for accents: the section marks, the
+ * running badge, the stop glyph, today in the calendar, focus rings.
  * ============================================================= */
 
-/* ---------- section titles: a short rule, the label, a faint rule ---------- */
-body.lab .section-title::before { background: var(--lab-rule); opacity: 1; }
-body.lab .section-title::after { background: var(--lab-rule-faint); }
+/* ---------- section titles: a gold mark, the label, a faint rule ---------- */
+body.lab .section-title {
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--lab-ink);
+}
+body.lab .section-title::before {
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--hh-gold);
+  opacity: 1;
+}
+body.lab .section-title::after { height: 1px; background: var(--lab-rule-faint); }
 
-/* ---------- project colour is the user's: a swatch with an ink edge ---------- */
+/* ---------- cards ---------- */
+body.lab .gm-card { padding: 22px 24px; margin-bottom: 18px; }
+
+/* ---------- project colour is the user's: a round dot ----------
+ * The hairline keeps a pale colour visible on white. */
 body.lab .timer-dot,
 body.lab .chip-dot,
 body.lab .pbar-name .dot,
-body.lab .sess-dot {
-  border-radius: 1px;
-  border: 1px solid var(--lab-ink);
-  box-shadow: none;
-  mix-blend-mode: multiply;
+body.lab .sess-dot,
+body.lab .sess.manual .sess-dot {
+  border: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(18, 19, 22, 0.12);
+  mix-blend-mode: normal;
 }
-body.lab .timer-dot { width: 14px; height: 14px; }
-body.lab .chip-dot { width: 11px; height: 11px; }
+body.lab .chip-dot { width: 10px; height: 10px; }
 body.lab .pbar-name .dot,
-body.lab .sess-dot { width: 10px; height: 10px; }
+body.lab .sess-dot { width: 9px; height: 9px; }
 
-/* ---------- the timer sheet ---------- */
+/* ---------- the timer ---------- */
+body.lab .timer-card { padding: 30px 24px 24px; }
 body.lab .timer-state {
-  font-family: var(--lab-type);
+  margin-bottom: 8px;
   font-size: 11px;
-  font-weight: 400;
-  letter-spacing: 0.18em;
+  font-weight: 600;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--lab-ink-dim);
 }
 body.lab .timer-active-proj { gap: 10px; margin-bottom: 8px; }
+/* The running project's dot gets a soft halo in its own colour. */
+body.lab .timer-dot {
+  width: 12px;
+  height: 12px;
+  box-shadow: 0 0 0 4px var(--lab-sheet-2);
+  box-shadow: 0 0 0 4px color-mix(in srgb, currentColor 24%, transparent);
+}
 body.lab .timer-active-name {
-  font-family: var(--lab-display);
-  font-size: 17px;
+  font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--lab-ink);
 }
-/* Running is a state, so it gets the stamp. */
+/* Running is a state, so it gets a badge: gold, the one place it says "live". */
 body.lab .timer-active-proj::after {
   content: 'Running';
   display: inline-block;
-  padding: 3px 8px 2px;
-  border: 2px solid currentColor;
-  border-radius: 3px;
-  font-family: var(--lab-display);
-  font-size: 9.5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--hh-gold-soft);
+  color: var(--hh-gold-ink);
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  line-height: 1.1;
-  color: var(--lab-red);
-  opacity: 0.9;
-  transform: rotate(-4deg);
-  mix-blend-mode: multiply;
-  -webkit-mask-image: var(--lab-stamp-mask);
-  mask-image: var(--lab-stamp-mask);
-  -webkit-mask-size: 160px 160px;
-  mask-size: 160px 160px;
+  line-height: 1;
 }
 body.lab .timer-clock {
-  font-family: var(--lab-display);
+  margin: 4px 0 10px;
+  font-size: 68px;
   font-weight: 700;
-  letter-spacing: 0.01em;
-  color: var(--lab-ink-dim);
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--lab-pencil);
   text-shadow: none;
 }
 body.lab .timer-clock.running { color: var(--lab-ink); text-shadow: none; }
 body.lab .timer-since {
-  font-family: var(--lab-type);
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  min-height: 15px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
   color: var(--lab-ink-dim);
 }
 
-/* The one primary action on the page. Red, because it stops something. */
+/* STOP: the filled black pill, a gold square for the glyph. The page shows
+ * and hides it with .show, so the base rule never sets display. */
 body.lab .timer-stop {
-  margin: 16px auto 4px;
-  min-height: 44px;
-  padding: 12px 44px;
-  border: 1px solid var(--lab-red);
-  border-radius: 2px;
-  background: var(--lab-red);
+  margin: 18px auto 2px;
+  min-height: 48px;
+  padding: 0 30px 0 26px;
+  border: 1px solid var(--hh-dark-900);
+  border-radius: 999px;
+  background: var(--hh-dark-900);
   color: var(--lab-sheet);
-  font-family: var(--lab-type);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  box-shadow: none;
-  text-shadow: none;
-}
-body.lab .timer-stop:hover {
-  background: var(--lab-ink);
-  border-color: var(--lab-ink);
-  filter: none;
-  transform: none;
-}
-
-/* ---------- project switches ----------
- * Each chip is a switch: the swatch, the name, and a pill that is paper when
- * off and green when running. The button keeps its class and its click
- * handler; the pill is drawn by the two pseudo-elements. */
-body.lab .chips-label {
-  font-family: var(--lab-type);
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--lab-ink-dim);
-  margin: 20px 0 10px;
+  box-shadow: none;
+  text-shadow: none;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
 }
-body.lab .chip-grid { gap: 8px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-body.lab .chip {
-  position: relative;
-  min-height: 44px;
-  padding: 8px 46px 8px 10px;
-  gap: 8px;
-  border: 1px solid var(--lab-rule);
+body.lab .timer-stop.show { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+body.lab .timer-stop::before {
+  content: '';
+  width: 10px;
+  height: 10px;
   border-radius: 2px;
+  background: var(--hh-gold);
+}
+body.lab .timer-stop:hover {
+  background: var(--hh-dark-700);
+  border-color: var(--hh-dark-700);
+  filter: none;
+  transform: none;
+}
+body.lab .timer-stop:active { transform: scale(0.98); }
+
+/* ---------- project chips ----------
+ * Pills: white with a border, the project's colour as the dot. The running
+ * one is filled black. The page colours each name var(--text-primary) from
+ * JS, so the running chip turns its names white by resetting that variable. */
+body.lab .chips-label {
+  margin: 24px 0 14px;
+  padding-top: 20px;
+  border-top: 1px solid var(--lab-rule-faint);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--lab-ink-dim);
+}
+body.lab .chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+body.lab .chip {
+  min-height: 42px;
+  padding: 0 17px 0 14px;
+  gap: 9px;
+  border: 1px solid var(--lab-rule);
+  border-radius: 999px;
   background: var(--lab-sheet);
   box-shadow: none;
-  font-family: var(--lab-type);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  transition: background 0.15s, box-shadow 0.15s;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
 }
-body.lab .chip:hover { background: var(--lab-sheet-2); }
-body.lab .chip:active { transform: none; }
-body.lab .chip::before {
-  content: '';
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  width: 32px;
-  height: 18px;
-  margin-top: -9px;
-  border: 1px solid var(--lab-rule);
-  border-radius: 9px;
-  background: var(--lab-paper-deep);
-  box-sizing: border-box;
-  transition: background 0.18s, border-color 0.18s;
-}
-body.lab .chip::after {
-  content: '';
-  position: absolute;
-  right: 24px;
-  top: 50%;
-  width: 14px;
-  height: 14px;
-  margin-top: -7px;
-  border: 1px solid var(--lab-rule);
-  border-radius: 50%;
-  background: var(--lab-sheet);
-  box-sizing: border-box;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-  transition: transform 0.18s;
-}
+body.lab .chip:hover { border-color: var(--lab-ink); background: var(--lab-sheet); }
+body.lab .chip:active { transform: scale(0.97); }
 body.lab .chip.active {
-  border-color: var(--lab-ink);
-  background: var(--lab-sheet);
-  box-shadow: inset 0 0 0 1px var(--lab-ink);
+  --text-primary: var(--lab-sheet);
+  border-color: var(--hh-dark-900);
+  background: var(--hh-dark-900);
+  box-shadow: none;
 }
-body.lab .chip.active::before { background: var(--lab-switch-on); border-color: var(--lab-switch-on); }
-body.lab .chip.active::after { transform: translateX(14px); border-color: transparent; }
+body.lab .chip.active:hover { border-color: var(--hh-dark-700); background: var(--hh-dark-700); }
+body.lab .chip.active .chip-dot { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9); }
 
 /* ---------- totals and per-project bars ---------- */
+body.lab .tot-row { align-items: baseline; margin-bottom: 16px; }
 body.lab .tot-big {
-  font-family: var(--lab-display);
-  font-size: 30px;
+  font-size: 32px;
   font-weight: 700;
-  letter-spacing: 0;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
   color: var(--lab-ink);
 }
+body.lab .pbar-row { gap: 12px; margin-bottom: 11px; }
 body.lab .pbar-name {
-  width: 92px;
-  font-family: var(--lab-type);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: var(--lab-ink-dim);
+  width: 108px;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--lab-ink);
 }
 body.lab .pbar-track {
-  height: 10px;
-  border-radius: 0;
-  border: 1px solid var(--lab-rule-faint);
-  background: var(--lab-sheet-2);
+  height: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--lab-paper-deep);
 }
-/* The fill keeps the project's colour, pressed into the paper rather than lit. */
-body.lab .pbar-fill { border-radius: 0; mix-blend-mode: multiply; }
+body.lab .pbar-fill { border-radius: 999px; mix-blend-mode: normal; }
 body.lab .pbar-val {
-  font-family: var(--lab-type);
-  font-size: 11.5px;
+  width: 48px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--lab-ink);
+}
+body.lab .empty-state {
+  padding: 18px 12px;
+  border-radius: var(--lab-radius-sm);
+  background: var(--lab-sheet-2);
 }
 
 /* ---------- session rows ---------- */
-body.lab .sess-list { border-top: 1px solid var(--lab-rule-faint); }
+body.lab .sess-list { margin: 16px 0 0; padding: 0; border-top: 1px solid var(--lab-rule-faint); }
 body.lab .sess {
-  gap: 10px;
-  padding: 4px 0;
-  min-height: 44px;
+  gap: 12px;
+  min-height: 50px;
+  padding: 6px 0;
   border-bottom: 1px solid var(--lab-rule-faint);
 }
-body.lab .sess-name { font-family: var(--lab-type); font-size: 14px; color: var(--lab-ink); }
-/* A hand-entered session used to carry a dark ring in its dot. Say it instead. */
-body.lab .sess.manual .sess-dot { box-shadow: none; }
+body.lab .sess:last-child { border-bottom: 0; }
+body.lab .sess-name { font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--lab-ink); }
+/* A hand-entered session is tagged, in words. */
 body.lab .sess.manual .sess-name::after {
   content: 'manual';
+  display: inline-block;
   margin-left: 8px;
-  padding: 1px 5px 0;
-  border: 1px solid var(--lab-rule);
-  border-radius: 2px;
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: var(--lab-paper-deep);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
+  line-height: 1;
+  vertical-align: 1px;
   color: var(--lab-ink-dim);
 }
-body.lab .sess-time { font-family: var(--lab-type); font-size: 11px; letter-spacing: 0.04em; color: var(--lab-ink-dim); }
-body.lab .sess-dur { font-family: var(--lab-type); font-size: 13px; font-weight: 700; color: var(--lab-ink); }
+body.lab .sess-time {
+  font-size: 12.5px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--lab-ink-dim);
+}
+body.lab .sess-dur {
+  min-width: 48px;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--lab-ink);
+}
 body.lab .sess-del,
 body.lab .mng-del {
-  min-width: 36px;
-  min-height: 40px;
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: transparent;
-  color: var(--lab-ink-dim);
-  font-family: var(--lab-type);
+  color: var(--lab-pencil);
   font-size: 20px;
   line-height: 1;
   opacity: 1;
+  cursor: pointer;
 }
 body.lab .sess-del:hover,
-body.lab .mng-del:hover { color: var(--lab-red); }
+body.lab .mng-del:hover { color: var(--lab-red); background: var(--lab-red-soft); }
 
 /* ---------- manual entry ---------- */
-/* An add affordance is a dashed box, not the page's primary. */
+/* An add affordance is a dashed outline, not the page's primary. */
 body.lab .add-btn {
-  min-height: 40px;
+  margin-top: 14px;
+  min-height: 44px;
+  padding: 0 16px;
   border: 1px dashed var(--lab-rule);
-  border-radius: 2px;
+  border-radius: var(--lab-radius-sm);
   background: transparent;
   color: var(--lab-ink-dim);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
 }
 body.lab .add-btn:hover {
   border-style: solid;
@@ -266,140 +311,163 @@ body.lab .add-btn:hover {
   color: var(--lab-ink);
 }
 body.lab .add-form {
-  padding: 14px;
-  border: 1px solid var(--lab-rule);
-  border-radius: 0;
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid var(--lab-rule-faint);
+  border-radius: 12px;
   background: var(--lab-sheet-2);
   color-scheme: light;
 }
+body.lab .add-row { gap: 10px; margin-bottom: 10px; }
+/* Fields sit on a grey panel here, so they are white. */
+body.lab .add-form .mng-input { min-height: 44px; padding: 10px 12px; background: var(--lab-sheet); font-size: 15px; }
+body.lab .add-form .mng-input:focus { border-color: var(--hh-gold); box-shadow: 0 0 0 3px var(--hh-gold-soft); }
 body.lab .add-gcal {
   justify-content: space-between;
   min-height: 44px;
   margin: 0 0 6px;
-  font-family: var(--lab-type);
-  font-size: 12.5px;
+  font-size: 14px;
   color: var(--lab-ink);
 }
 body.lab .add-gcal .lab-switch { order: 2; }
+body.lab .add-foot { gap: 8px; margin-top: 4px; }
 body.lab .add-preview {
-  font-family: var(--lab-type);
-  font-size: 11.5px;
-  letter-spacing: 0.04em;
+  font-size: 13px;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
   color: var(--lab-ink-dim);
 }
 body.lab .add-preview.bad { color: var(--lab-red); }
 body.lab .add-cancel {
-  min-height: 40px;
-  padding: 8px 10px;
+  min-height: 44px;
+  padding: 0 16px;
   border: 0;
+  border-radius: 999px;
   background: transparent;
   color: var(--lab-ink-dim);
-  font-family: var(--lab-type);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: none;
 }
-body.lab .add-cancel:hover { color: var(--lab-ink); text-decoration: underline; }
+body.lab .add-cancel:hover { color: var(--lab-ink); background: var(--lab-paper-deep); }
 body.lab .map-note {
-  font-family: var(--lab-type);
-  font-size: 12px;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--lab-rule-faint);
+  font-size: 12.5px;
   line-height: 1.5;
   color: var(--lab-ink-dim);
 }
-body.lab .map-note b { color: var(--acc-done); }
+body.lab .map-note > span:first-child { color: var(--hh-gold-ink); font-weight: 700; }
+body.lab .map-note b { color: var(--lab-ink); font-weight: 600; }
 
-/* ---------- boxed buttons: Add, Save, Test ----------
- * The shared layer inks .gm-add. Here STOP is the primary, so these are
- * typed labels in a box. */
-body.lab .gm-add {
-  min-height: 40px;
-  padding: 9px 16px;
-  border: 1px solid var(--lab-ink);
-  border-radius: 2px;
-  background: var(--lab-sheet);
-  color: var(--lab-ink);
-  box-shadow: none;
-}
-body.lab .gm-add:hover { background: var(--lab-ink); color: var(--lab-sheet); filter: none; transform: none; }
-body.lab .gm-add-quiet { border-color: var(--lab-rule); color: var(--lab-ink-dim); }
-body.lab .gm-add-quiet:hover { border-color: var(--lab-ink); }
+/* ---------- buttons: Add and Save are the black pill from the shared
+ * layer, Test is the outline one ---------- */
+body.lab .gm-add { min-height: 44px; padding: 0 20px; }
+body.lab .gm-add-quiet { border-color: var(--lab-rule); background: var(--lab-sheet); color: var(--lab-ink); }
+body.lab .gm-add-quiet:hover { border-color: var(--lab-ink); background: var(--lab-sheet-2); }
 
-/* ---------- calendar: ink washed onto the paper ---------- */
-body.lab .cal-head { margin-bottom: 12px; }
+/* ---------- calendar: grey cells, hours in ink, today ringed in gold ---------- */
+body.lab .cal-head { margin-bottom: 16px; }
 body.lab .cal-title {
-  font-family: var(--lab-display);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--lab-ink);
 }
 body.lab .cal-nav {
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--lab-ink);
-  border-radius: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0 0 2px;
+  border: 1px solid var(--lab-rule);
+  border-radius: 50%;
   background: var(--lab-sheet);
   color: var(--lab-ink);
-  font-size: 18px;
+  font-size: 20px;
+  line-height: 1;
+  transition: border-color 0.15s, background 0.15s;
 }
-body.lab .cal-nav:hover { background: var(--lab-ink); color: var(--lab-sheet); }
-body.lab .cal-nav:disabled { opacity: 0.3; background: var(--lab-sheet); color: var(--lab-ink); }
-body.lab .cal-grid { gap: 4px; }
+body.lab .cal-nav:hover { border-color: var(--lab-ink); background: var(--lab-sheet-2); }
+body.lab .cal-nav:disabled { opacity: 0.35; border-color: var(--lab-rule); background: var(--lab-sheet); cursor: default; }
+body.lab .cal-grid { gap: 6px; }
 body.lab .cal-dow {
-  font-family: var(--lab-type);
-  font-size: 10.5px;
+  padding-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.1em;
   color: var(--lab-ink-dim);
-  padding-bottom: 4px;
 }
 body.lab .cal-cell {
-  border-radius: 0;
-  border: 1px solid var(--lab-rule-faint);
-  background: var(--lab-sheet);
   gap: 1px;
-  transition: none;
+  border: 0;
+  border-radius: var(--lab-radius-sm);
+  background: var(--lab-sheet-2);
+  box-shadow: inset 0 0 0 1px var(--lab-rule-faint);
+  transition: box-shadow 0.15s;
 }
-body.lab .cal-cell:not(.empty):not(.future):hover { border-color: var(--lab-ink); }
-body.lab .cal-cell.empty { border: 0; background: transparent; box-shadow: none; }
-body.lab .cal-cell.future { opacity: 0.4; }
-body.lab .cal-cell.today { border-color: var(--lab-ink); box-shadow: inset 0 0 0 1px var(--lab-ink); }
-body.lab .cal-cell.selected { border-color: var(--lab-red); box-shadow: inset 0 0 0 1px var(--lab-red); }
-body.lab .cal-daynum { font-family: var(--lab-type); font-size: 12px; font-weight: 700; color: var(--lab-ink); }
-body.lab .cal-hrs { font-family: var(--lab-type); font-size: 10.5px; color: var(--lab-ink-dim); }
+body.lab .cal-cell:not(.empty):not(.future):not(.today):hover { box-shadow: inset 0 0 0 1px var(--lab-ink); }
+body.lab .cal-cell.empty { background: transparent; box-shadow: none; }
+body.lab .cal-cell.future { opacity: 0.45; }
+body.lab .cal-daynum {
+  font-size: 12.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--lab-ink);
+}
+body.lab .cal-hrs {
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--lab-ink-dim);
+}
 /* Four densities. The thresholds are the page's own: under 1h, under 2.5h,
  * under 4.5h, and beyond. The legend keys reuse the same rules. */
-body.lab .cal-cell.h1, body.lab .cal-key.h1 { background: rgba(33, 28, 22, 0.10); }
-body.lab .cal-cell.h2, body.lab .cal-key.h2 { background: rgba(33, 28, 22, 0.24); }
-body.lab .cal-cell.h3, body.lab .cal-key.h3 { background: rgba(33, 28, 22, 0.42); }
-body.lab .cal-cell.h4, body.lab .cal-key.h4 { background: rgba(33, 28, 22, 0.68); }
-body.lab .cal-cell.h3 .cal-daynum, body.lab .cal-cell.h3 .cal-hrs { color: var(--lab-ink); }
-body.lab .cal-cell.h4 .cal-daynum, body.lab .cal-cell.h4 .cal-hrs { color: var(--lab-sheet); }
+body.lab .cal-cell.h1, body.lab .cal-key.h1 { background: rgba(18, 19, 22, 0.12); box-shadow: none; }
+body.lab .cal-cell.h2, body.lab .cal-key.h2 { background: rgba(18, 19, 22, 0.3); box-shadow: none; }
+body.lab .cal-cell.h3, body.lab .cal-key.h3 { background: rgba(18, 19, 22, 0.62); box-shadow: none; }
+body.lab .cal-cell.h4, body.lab .cal-key.h4 { background: var(--hh-dark-900); box-shadow: none; }
+body.lab .cal-cell.h2 .cal-hrs { color: var(--lab-ink); }
+body.lab .cal-cell.h3 .cal-daynum,
+body.lab .cal-cell.h4 .cal-daynum { color: var(--lab-sheet); }
+body.lab .cal-cell.h3 .cal-hrs,
+body.lab .cal-cell.h4 .cal-hrs { color: rgba(255, 255, 255, 0.8); }
+body.lab .cal-cell.today { box-shadow: inset 0 0 0 2px var(--hh-gold); }
+body.lab .cal-cell.selected { outline: 2px solid var(--hh-dark-900); outline-offset: 2px; }
 body.lab .cal-legend {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 14px;
-  margin-top: 12px;
-  font-family: var(--lab-type);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  gap: 8px 16px;
+  margin-top: 16px;
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--lab-ink-dim);
 }
-body.lab .cal-legend-title { font-weight: 700; }
+body.lab .cal-legend-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
 body.lab .cal-legend-item { display: inline-flex; align-items: center; gap: 6px; }
 body.lab .cal-key {
   display: inline-block;
   width: 12px;
   height: 12px;
-  border: 1px solid var(--lab-rule-faint);
-  background: var(--lab-sheet);
+  border-radius: 3px;
+  background: var(--lab-sheet-2);
+  box-shadow: inset 0 0 0 1px var(--lab-rule-faint);
 }
-body.lab .cal-detail { border-top: 1px solid var(--lab-rule-faint); }
+body.lab .cal-detail { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--lab-rule-faint); }
 body.lab .cal-detail-title {
-  font-family: var(--lab-display);
+  margin-bottom: 14px;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -407,102 +475,178 @@ body.lab .cal-detail-title {
   color: var(--lab-ink);
 }
 
-/* ---------- manage projects ---------- */
+/* ---------- manage projects ----------
+ * The toggle is the card's own header row, a chevron says open or closed. */
 body.lab .mng-toggle {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  width: 100%;
   min-height: 40px;
-  padding: 9px 16px;
-  border: 1px solid var(--lab-ink);
-  border-radius: 2px;
-  background: var(--lab-sheet);
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--lab-ink);
-  font-family: var(--lab-type);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+  text-align: left;
 }
-body.lab .mng-toggle:hover,
-body.lab .gm-card:has(.mng-body.open) .mng-toggle { background: var(--lab-ink); color: var(--lab-sheet); }
-body.lab .mng-body { margin-top: 14px; }
+body.lab .mng-toggle::after {
+  content: '';
+  width: 8px;
+  height: 8px;
+  margin: 0 6px 4px 0;
+  border: solid var(--lab-ink-dim);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  transition: transform 0.18s, margin 0.18s;
+}
+body.lab .mng-toggle:hover::after { border-color: var(--lab-ink); }
+body.lab .gm-card:has(.mng-body.open) .mng-toggle::after { margin-bottom: -4px; transform: rotate(-135deg); }
+body.lab .mng-body { margin-top: 10px; }
 body.lab .mng-row {
-  gap: 10px;
-  padding: 4px 0;
-  min-height: 48px;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 0;
   border-bottom: 1px solid var(--lab-rule-faint);
 }
+/* Colour pickers drawn as round swatches. */
 body.lab .mng-swatch,
 body.lab .mng-color {
-  border: 1px solid var(--lab-ink);
-  border-radius: 1px;
-  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  flex-shrink: 0;
   padding: 0;
-  mix-blend-mode: multiply;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: 0 0 0 1px var(--lab-rule-faint);
+  overflow: hidden;
+  cursor: pointer;
+  mix-blend-mode: normal;
+  transition: box-shadow 0.15s;
 }
 body.lab .mng-swatch { width: 26px; height: 26px; }
-body.lab .mng-color { width: 40px; height: 40px; }
+body.lab .mng-color { width: 44px; height: 44px; }
 body.lab .mng-swatch::-webkit-color-swatch-wrapper,
 body.lab .mng-color::-webkit-color-swatch-wrapper { padding: 0; }
 body.lab .mng-swatch::-webkit-color-swatch,
-body.lab .mng-color::-webkit-color-swatch { border: 0; border-radius: 0; }
+body.lab .mng-color::-webkit-color-swatch { border: 0; border-radius: 50%; }
+body.lab .mng-swatch::-moz-color-swatch,
+body.lab .mng-color::-moz-color-swatch { border: 0; border-radius: 50%; }
+body.lab .mng-swatch:hover,
+body.lab .mng-color:hover { box-shadow: 0 0 0 1px var(--lab-rule-faint), 0 0 0 4px var(--lab-paper-deep); }
+body.lab .mng-swatch:focus-visible,
+body.lab .mng-color:focus-visible { box-shadow: 0 0 0 1px var(--hh-gold), 0 0 0 4px var(--hh-gold-soft); }
 body.lab .mng-name {
-  font-family: var(--lab-type);
+  padding: 6px 8px;
+  margin: 0 -4px 0 -8px;
+  border: 0;
+  border-radius: 8px;
   font-size: 14px;
+  font-weight: 500;
   color: var(--lab-ink);
-  border-radius: 0;
-  padding: 4px;
-  margin: 0;
-  border-bottom: 1px solid transparent;
+  transition: background 0.15s, box-shadow 0.15s;
 }
+body.lab .mng-name:hover { background: var(--lab-sheet-2); }
 body.lab .mng-name[contenteditable="true"]:focus {
   outline: none;
-  background: transparent;
-  border-bottom-color: var(--lab-ink);
+  background: var(--lab-sheet);
+  box-shadow: inset 0 0 0 1px var(--hh-gold), 0 0 0 3px var(--hh-gold-soft);
 }
 body.lab .mng-map {
-  font-family: var(--lab-type);
-  font-size: 10.5px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--acc-done);
+  padding: 4px 9px;
+  border: 1px solid var(--lab-rule-faint);
+  border-radius: 999px;
+  background: var(--lab-sheet-2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  white-space: nowrap;
+  color: var(--lab-ink-dim);
 }
-body.lab .mng-add { margin-top: 14px; }
-body.lab .mng-input { padding: 9px 6px; font-size: 14px; }
+body.lab .mng-map:empty { display: none; }
+body.lab .mng-add { gap: 10px; margin-top: 16px; }
+body.lab .mng-input { min-height: 44px; padding: 10px 14px; font-size: 15px; }
 /* The shared layer lists every input type but url. The webhook field is one. */
 body.lab input[type="url"] {
   font-family: var(--lab-type);
   color: var(--lab-ink);
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid var(--lab-rule);
-  border-radius: 0;
-  box-shadow: inset 0 -1px 0 transparent;
+  background: var(--lab-sheet-2);
+  border: 1px solid var(--lab-rule-faint);
+  border-radius: var(--lab-radius-sm);
+  box-shadow: none;
   outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
 }
+body.lab input[type="url"]:focus { background: var(--lab-sheet); border-color: var(--hh-gold); box-shadow: 0 0 0 3px var(--hh-gold-soft); }
 /* The page colours this line from JS at runtime in the old palette. The
  * words already carry the state, so the ink does not have to. */
-body.lab #gcalStatus { color: var(--lab-ink) !important; font-family: var(--lab-type); }
+body.lab #gcalStatus { color: var(--lab-ink) !important; }
 
-/* ---------- desktop: two columns under the timer ---------- */
+/* ---------- desktop: two columns under the timer ----------
+ * The day and the week on the left, the calendar and the manage panel on
+ * the right, each column stacking on its own. Without :has() the four cards
+ * fall back to flowing two by two. */
 @media (min-width: 900px) {
   body.lab .page {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0 20px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 20px;
     align-items: start;
   }
   body.lab .page > .dash-title,
   body.lab .page > .dash-sub,
   body.lab .page > div:first-of-type { grid-column: 1 / -1; }
+  body.lab .page > .section:has(#todayTotal) { grid-column: 1; grid-row: 4; }
+  body.lab .page > .section:has(#weekTotal) { grid-column: 1; grid-row: 5 / span 2; }
+  body.lab .page > .section:has(#calGrid) { grid-column: 2; grid-row: 4 / span 2; }
+  body.lab .page > .section:has(#mngToggle) { grid-column: 2; grid-row: 6; }
 }
 
 /* ---------- phones ---------- */
+@media (max-width: 560px) {
+  body.lab .chip-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
 @media (max-width: 480px) {
-  body.lab .pbar-name { width: 88px; font-size: 10.5px; }
-  body.lab .chip-grid { grid-template-columns: 1fr 1fr; }
+  body.lab .gm-card { padding: 18px 16px; }
+  body.lab .timer-card { padding: 24px 16px 18px; }
+  body.lab .timer-clock { font-size: 54px; }
+  /* Narrower pills, so the webhook field, Save and Test share one line. */
+  body.lab .gm-add { padding: 0 14px; }
+  body.lab .pbar-name { width: 92px; }
+  body.lab .sess-time { font-size: 12px; }
   /* No room beside the name on a phone row; the tag goes under it. */
   body.lab .sess.manual .sess-name { white-space: normal; }
-  body.lab .sess.manual .sess-name::after { display: block; width: fit-content; margin: 3px 0 0; }
-  body.lab .sess-time { font-size: 10.5px; letter-spacing: 0; }
+  body.lab .sess.manual .sess-name::after { display: block; width: fit-content; margin: 2px 0 2px; }
+  body.lab .cal-grid { gap: 4px; }
+  body.lab .cal-cell { border-radius: 8px; }
+}
+
+/* ---------- pop out: the floating timer (timer-pip.js) ---------- */
+body.lab .timer-card { position: relative; }
+body.lab .timer-float {
+  position: absolute; top: 14px; right: 14px;
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 34px; padding: 0 14px;
+  border: 1px solid var(--lab-rule); border-radius: 999px;
+  background: var(--lab-sheet); color: var(--lab-ink);
+  font-family: var(--lab-type); font-size: 12.5px; font-weight: 600; letter-spacing: 0.02em;
+  cursor: pointer;
+}
+body.lab .timer-float::before {
+  content: ''; width: 11px; height: 9px; flex: 0 0 auto;
+  border: 1.5px solid currentColor; border-radius: 2px;
+  box-shadow: 3px -3px 0 -1.5px var(--lab-sheet), 3px -3px 0 0 var(--hh-gold);
+}
+body.lab .timer-float:hover { border-color: var(--lab-ink); }
+body.lab .timer-float[aria-pressed="true"] { background: var(--hh-dark-900); border-color: var(--hh-dark-900); color: #fff; }
+body.lab .timer-float[aria-pressed="true"]::before { box-shadow: 3px -3px 0 -1.5px var(--hh-dark-900), 3px -3px 0 0 var(--hh-gold); }
+body.lab .timer-float[hidden] { display: none; }
+/* narrow windows: under the stop button, so it never covers the project name */
+@media (max-width: 640px) {
+  body.lab .timer-float { position: static; display: flex; width: max-content; margin: 14px auto 0; }
 }

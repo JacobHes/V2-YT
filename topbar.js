@@ -62,7 +62,7 @@
   display: inline-flex; align-items: center; gap: 10px;
   min-height: 40px; padding: 8px 12px;
   border: 1px solid rgba(233, 226, 208, 0.35);
-  border-radius: 2px;
+  border-radius: 10px;
   background: transparent;
   color: var(--lab-chalk, #E9E2D0);
   font-family: inherit; font-size: 10.5px; font-weight: 700;
@@ -112,7 +112,7 @@ body.nav-open { overflow: hidden; }
 }
 .nav-close {
   min-width: 40px; min-height: 40px;
-  border: 1px solid rgba(233, 226, 208, 0.35); border-radius: 2px;
+  border: 1px solid rgba(233, 226, 208, 0.35); border-radius: 10px;
   background: transparent; color: var(--lab-chalk, #E9E2D0);
   font-family: inherit; font-size: 16px; line-height: 1; cursor: pointer;
   -webkit-tap-highlight-color: transparent;

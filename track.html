@@ -5,13 +5,14 @@
 <script src="/api/config"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#E6DBC2">
+<meta name="theme-color" content="#121316">
 <title>Timer · Dashboard</title>
 
 <!-- Shared dashboard scripts. Keep this order. -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js" defer></script>
 <script src="topbar.js" defer></script>
+<script src="timer-pip.js" defer></script>
 
 <link rel="stylesheet" href="lab-theme.css">
 <link rel="stylesheet" href="lab-pages.css">
@@ -247,6 +248,7 @@ body::after {
       <div class="timer-clock" id="timerClock">0:00:00</div>
       <div class="timer-since" id="timerSince"></div>
       <button class="timer-stop" id="timerStop" type="button">STOP</button>
+      <button class="timer-float" id="timerFloat" type="button" hidden title="Open the timer in a small window that stays on top of other apps">Pop out</button>
 
       <div class="chips-label" id="chipsLabel">Tap a project to start</div>
       <div class="chip-grid" id="chipGrid"></div>
@@ -975,6 +977,18 @@ body::after {
     renderTimer(); renderChips(); renderToday(); renderWeek(); renderCalendar(); renderCalDetail(); renderManage();
   }
   renderAll();
+
+  // For the floating timer (timer-pip.js): it reads the state and starts or
+  // stops through the page's own functions, so sessions, the calendar post and
+  // the Daily auto-fill behave exactly as when the page's buttons are used.
+  window.TrackTimer = {
+    projects: getProjects,
+    running: getRunning,
+    start: function (id) { startProject(id); renderAll(); },
+    stop: function () { stopRunning(); renderAll(); },
+    fmtClock: fmtClock,
+    fmtTime: fmtTime
+  };
 
   document.addEventListener('DOMContentLoaded', function () {
     if (typeof initCloudSync !== 'function') return;
