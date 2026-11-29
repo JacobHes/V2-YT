@@ -40,12 +40,13 @@
   font-family: var(--lab-type, 'American Typewriter', 'Courier New', monospace);
 }
 .topbar-brand {
-  display: inline-flex; align-items: baseline; gap: 10px;
+  display: inline-flex; align-items: center; gap: 10px;
   min-width: 0;
   color: var(--lab-chalk, #E9E2D0);
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
+.topbar-logo { flex: 0 0 auto; width: 24px; height: 24px; display: block; }
 .topbar-brand-name {
   font-family: var(--lab-display, Futura, 'Trebuchet MS', sans-serif);
   font-size: 13px; font-weight: 700;
@@ -210,6 +211,7 @@ body.topbar-modal-open { overflow: hidden; touch-action: none; }
     return `
 <header class="topbar" id="topbar" role="banner">
   <a href="index.html" class="topbar-brand" aria-label="Hub">
+    <img class="topbar-logo" src="hh-logo.svg" alt="" width="24" height="24">
     <span class="topbar-brand-name">Dashboard</span>
     <span class="topbar-brand-page">${escapeHtml(page.label)}</span>
   </a>
@@ -286,6 +288,16 @@ body.topbar-modal-open { overflow: hidden; touch-action: none; }
     style.id = 'topbar-style';
     style.textContent = css;
     document.head.appendChild(style);
+
+    // The HesHigher mark as the tab icon and the home-screen icon, on every
+    // page that loads the bar, unless a page already sets its own.
+    [['icon', 'hh-icon.svg', 'image/svg+xml'], ['apple-touch-icon', 'hh-touch-icon.png', '']].forEach(([rel, href, type]) => {
+      if (document.querySelector('link[rel="' + rel + '"]')) return;
+      const link = document.createElement('link');
+      link.rel = rel; link.href = href;
+      if (type) link.type = type;
+      document.head.appendChild(link);
+    });
 
     const topWrap = document.createElement('div');
     topWrap.innerHTML = topbarHtml(page).trim();

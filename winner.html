@@ -4,7 +4,7 @@
 <script src="/api/config"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0C1524">
+<meta name="theme-color" content="#121316">
 <title>Winner Worksheet · Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="sync.js" defer></script>
@@ -19,7 +19,7 @@
     position: relative; overflow: hidden;
     padding: 38px 34px 34px;
     border-radius: var(--hh-radius);
-    background: radial-gradient(120% 140% at 85% 70%, #2A2E36 0%, var(--hh-navy-900) 45%, var(--hh-navy-950) 100%);
+    background: radial-gradient(120% 140% at 85% 70%, #2A2B30 0%, var(--hh-dark-900) 46%, var(--hh-dark-950) 100%);
     color: #F4F4F8;
     box-shadow: var(--hh-shadow);
   }
@@ -27,14 +27,11 @@
   .ww-hero .hh-wordmark { font-size: clamp(30px, 7vw, 46px); }
   .ww-hero .hh-wordmark span { color: #D9DCE3; }
   .ww-hero .hh-eyebrow { margin-top: 18px; }
-  .ww-rings { position: absolute; right: -90px; top: 50%; width: 360px; height: 360px; transform: translateY(-50%); pointer-events: none; }
-  .ww-rings circle { fill: none; stroke: rgba(222, 186, 117, 0.32); stroke-width: 1.2; }
-  .ww-rings circle.faint { stroke: rgba(222, 186, 117, 0.14); }
-  .ww-rings circle.dot { fill: var(--hh-gold); stroke: none; }
+  .ww-mark { position: absolute; right: -36px; top: 50%; width: 290px; height: 290px; transform: translateY(-50%); opacity: 0.34; pointer-events: none; }
   .ww-hero-text { position: relative; max-width: 470px; }
   @media (max-width: 560px) {
     .ww-hero { padding: 30px 22px 26px; }
-    .ww-rings { width: 300px; height: 300px; right: -190px; opacity: 0.6; }
+    .ww-mark { width: 200px; height: 200px; right: -104px; opacity: 0.22; }
   }
 
   /* ---------- section cards ---------- */
@@ -105,8 +102,8 @@
   .ww-goal:last-child { border-bottom: 0; }
   .ww-check { position: relative; flex: 0 0 auto; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .ww-check input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-  .ww-check span { width: 20px; height: 20px; border: 1.5px solid var(--hh-navy-500); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; transition: background 0.15s, border-color 0.15s; }
-  .ww-check input:checked + span { background: var(--hh-navy-900); border-color: var(--hh-navy-900); }
+  .ww-check span { width: 20px; height: 20px; border: 1.5px solid var(--hh-dark-500); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; transition: background 0.15s, border-color 0.15s; }
+  .ww-check input:checked + span { background: var(--hh-dark-900); border-color: var(--hh-dark-900); }
   .ww-check input:checked + span::after { content: ''; width: 9px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: translateY(-1px) rotate(-45deg); }
   .ww-check input:focus-visible + span { outline: 2px solid var(--hh-gold); outline-offset: 2px; }
   .ww-goal.done .ww-item-text { color: var(--hh-ink-3); text-decoration: line-through; text-decoration-color: var(--hh-line-2); }
@@ -137,7 +134,7 @@
   .ww-saved {
     position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translate(-50%, 8px);
     padding: 8px 14px; border-radius: 999px;
-    background: var(--hh-navy-900); color: #F4F4F8;
+    background: var(--hh-dark-900); color: #F4F4F8;
     font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
     opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
   }
@@ -148,15 +145,7 @@
 <main class="ww">
 
   <header class="ww-hero">
-    <svg class="ww-rings" viewBox="0 0 360 360" aria-hidden="true">
-      <circle class="faint" cx="180" cy="180" r="176"/>
-      <circle cx="180" cy="180" r="136"/>
-      <circle cx="180" cy="180" r="94"/>
-      <circle class="dot" cx="180" cy="180" r="6"/>
-      <circle class="dot" cx="180" cy="44" r="3.5"/>
-      <circle class="dot" cx="86" cy="180" r="3.5"/>
-      <circle class="dot" cx="180" cy="316" r="3.5"/>
-    </svg>
+    <img class="ww-mark" src="hh-logo.svg" alt="" aria-hidden="true">
     <div class="ww-hero-text">
       <hr class="hh-rule">
       <h1 class="hh-wordmark"><b>Winner</b><span>Worksheet</span></h1>
