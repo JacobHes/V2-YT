@@ -12,113 +12,132 @@
 <link rel="stylesheet" href="hh-theme.css">
 <style>
   body.hh { padding: 24px 18px 72px; }
-  .ww { max-width: 820px; margin: 0 auto; }
+  .ww { max-width: 1100px; margin: 0 auto; }
 
-  /* ---------- hero: the cover, as a card ---------- */
-  .ww-hero {
-    position: relative; overflow: hidden;
-    padding: 38px 34px 34px;
-    border-radius: var(--hh-radius);
-    background: radial-gradient(120% 140% at 85% 70%, #2A2B30 0%, var(--hh-dark-900) 46%, var(--hh-dark-950) 100%);
-    color: #F4F4F8;
-    box-shadow: var(--hh-shadow);
-  }
-  .ww-hero .hh-rule { margin-bottom: 20px; }
-  .ww-hero .hh-wordmark { font-size: clamp(30px, 7vw, 46px); }
-  .ww-hero .hh-wordmark span { color: #D9DCE3; }
-  .ww-hero .hh-eyebrow { margin-top: 18px; }
-  .ww-mark { position: absolute; right: -36px; top: 50%; width: 290px; height: 290px; transform: translateY(-50%); opacity: 0.34; pointer-events: none; }
-  .ww-hero-text { position: relative; max-width: 470px; }
-  @media (max-width: 560px) {
-    .ww-hero { padding: 30px 22px 26px; }
-    .ww-mark { width: 200px; height: 200px; right: -104px; opacity: 0.22; }
-  }
-
-  /* ---------- section cards ---------- */
-  .ww-card {
-    margin-top: 16px; padding: 22px 24px 20px;
+  /* ---------- the sheet: laid out like Jacob's own worksheet document ---------- */
+  .ww-sheet {
+    padding: 46px 42px 42px;
     background: var(--hh-card);
     border: 1px solid var(--hh-line);
     border-radius: var(--hh-radius);
-    box-shadow: 0 1px 2px rgba(12, 21, 36, 0.03);
+    box-shadow: var(--hh-shadow);
   }
-  .ww-head { display: flex; align-items: baseline; gap: 12px; }
-  .ww-num { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; color: var(--hh-gold-ink); font-variant-numeric: tabular-nums; }
-  .ww-head h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hh-ink); }
-  .ww-meta { margin-left: auto; font-size: 12px; color: var(--hh-ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .ww-hint { margin: 6px 0 14px; font-size: 13.5px; line-height: 1.5; color: var(--hh-ink-2); }
 
-  /* free text */
-  .ww-text, .ww-input, .ww-select {
+  /* header: the reality line, the title, the name, the date */
+  .ww-doc { text-align: center; }
+  .ww-reality, .ww-title { text-wrap: balance; }
+  .ww-reality { margin: 0; font-size: clamp(19px, 3.2vw, 27px); line-height: 1.25; font-weight: 800; letter-spacing: 0.01em; text-transform: uppercase; color: var(--hh-ink); }
+  .ww-title { margin: 30px 0 0; font-size: clamp(19px, 2.8vw, 25px); line-height: 1.2; font-weight: 800; letter-spacing: 0.03em; text-transform: uppercase; color: var(--hh-ink); }
+  .ww-name { margin: 6px 0 0; font-size: 18px; line-height: 1.35; color: var(--hh-ink); }
+  .ww-name b { font-weight: 700; color: var(--hh-gold-ink); }
+  .ww-when { margin: 4px 0 0; display: flex; justify-content: center; align-items: baseline; gap: 6px; font-size: 14.5px; color: var(--hh-ink-2); }
+  .ww-when input {
+    field-sizing: content; min-width: 5ch; padding: 1px 2px;
+    font: inherit; color: inherit; text-align: center;
+    background: transparent; border: 0; border-bottom: 1px dashed transparent; border-radius: 0;
+  }
+  .ww-when input:hover { border-bottom-color: var(--hh-line-2); }
+  .ww-when input:focus { outline: none; border-bottom-color: var(--hh-gold); }
+  .ww-when input::placeholder { color: #A4ABB8; }
+  .ww-be { margin: 8px 0 0; font-size: 13.5px; font-style: italic; color: var(--hh-ink-2); }
+  .ww-rules { height: 7px; margin: 16px 0 0; border: 0; border-top: 1.5px solid var(--hh-gold); border-bottom: 1.5px solid var(--hh-gold); }
+
+  /* note to self: the baby-steps reminder, read before anything else */
+  .ww-note { margin: 26px 0 0; padding: 12px 18px 10px; background: var(--hh-field); border-left: 3px solid var(--hh-gold); border-radius: 0 var(--hh-radius-sm) var(--hh-radius-sm) 0; }
+  .ww-note h2 { margin: 0; font-size: 11.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hh-ink-2); }
+  .ww-note textarea { display: block; width: 100%; min-height: 44px; resize: none; overflow: hidden; padding: 4px 0; font: 400 15.5px/1.55 var(--hh-sans); color: var(--hh-ink); background: transparent; border: 0; }
+  .ww-note textarea:focus { outline: none; }
+  .ww-note textarea::placeholder { color: #A4ABB8; }
+
+  /* ---------- WHAT, WHO, WHY: one table each, a black head on every column ---------- */
+  .ww-sec { margin-top: 34px; }
+  .ww-sec-head { display: flex; align-items: baseline; gap: 12px; margin: 0 0 10px; }
+  .ww-sec-head h2 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--hh-ink); }
+  .ww-sec-head span { font-size: 16px; font-style: italic; color: var(--hh-gold-ink); }
+  .ww-table {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    background: var(--hh-card);
+    border: 1.5px solid var(--hh-dark-900); border-radius: var(--hh-radius-sm); overflow: hidden;
+  }
+  .ww-table.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ww-col { display: flex; flex-direction: column; min-width: 0; border-left: 1.5px solid var(--hh-dark-900); }
+  .ww-col:first-child { border-left: 0; }
+  .ww-col-head { margin: 0; padding: 10px 12px; background: var(--hh-dark-900); color: #fff; text-align: center; font-size: 12.5px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; }
+  .ww-col + .ww-col .ww-col-head { box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.16); }
+  .ww-col-body { flex: 1; display: flex; flex-direction: column; padding: 6px 16px 14px; }
+  .ww-col-body > .ww-list, .ww-col-body > .ww-groups { flex: 1; }
+
+  /* lines in a column: they wrap and grow, Enter saves, Shift+Enter breaks the line */
+  .ww-list { list-style: none; margin: 0; padding: 0; }
+  .ww-item { display: flex; align-items: flex-start; gap: 2px; border-bottom: 1px solid var(--hh-line); }
+  .ww-item:last-child { border-bottom: 0; }
+  .ww-item-text, .ww-step-text {
+    flex: 1; min-width: 0; display: block; resize: none; overflow: hidden;
+    color: var(--hh-ink); background: transparent; border: 0; border-radius: 6px;
+  }
+  .ww-item-text { font: 400 15.5px/1.5 var(--hh-sans); padding: 10px 4px; }
+  .ww-item-text:focus, .ww-step-text:focus { outline: none; background: var(--hh-field); }
+  .ww-empty { margin: 12px 0; font-size: 13.5px; color: var(--hh-ink-3); list-style: none; }
+  .ww-del {
+    flex: 0 0 auto; width: 30px; height: 30px; margin-top: 8px;
+    border: 0; border-radius: 50%; background: transparent;
+    color: var(--hh-ink-3); font: 400 19px/1 var(--hh-sans); cursor: pointer;
+    opacity: 0.5; -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) {
+    .ww-del { opacity: 0; }
+    .ww-item:hover > .ww-del, .ww-item:focus-within > .ww-del,
+    .ww-goal:hover > .ww-del, .ww-goal:focus-within > .ww-del,
+    .ww-step:hover > .ww-del, .ww-step:focus-within > .ww-del { opacity: 0.5; }
+  }
+  .ww .ww-del:hover, .ww .ww-del:focus-visible { opacity: 1; color: var(--hh-red); background: rgba(184, 58, 52, 0.08); outline: none; }
+
+  .ww-input, .ww-select {
     width: 100%;
-    font: 400 16px/1.55 var(--hh-sans); color: var(--hh-ink);
+    font: 400 15px/1.4 var(--hh-sans); color: var(--hh-ink);
     background: var(--hh-field);
     border: 1px solid var(--hh-line); border-radius: var(--hh-radius-sm);
-    padding: 12px 14px;
+    padding: 9px 12px;
     transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
   }
-  .ww-text { min-height: 104px; resize: none; overflow: hidden; display: block; }
-  .ww-text::placeholder, .ww-input::placeholder { color: #A4ABB8; }
-  .ww-text:focus, .ww-input:focus, .ww-select:focus {
-    outline: none; background: #fff; border-color: var(--hh-gold);
-    box-shadow: 0 0 0 3px var(--hh-gold-soft);
-  }
-  .ww-row { display: flex; gap: 10px; align-items: center; }
-  .ww-by { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .ww-by label { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hh-ink-2); }
-  .ww-by .ww-input { width: 130px; padding: 8px 12px; font-size: 15px; }
+  .ww-input::placeholder { color: #A4ABB8; }
+  .ww-input:focus, .ww-select:focus { outline: none; background: #fff; border-color: var(--hh-gold); box-shadow: 0 0 0 3px var(--hh-gold-soft); }
+  .ww-add { display: flex; gap: 8px; margin-top: 10px; }
+  .ww-add .ww-input { flex: 1; min-width: 0; }
+  .ww-add .hh-btn { flex: 0 0 auto; }
 
-  /* lists: reasons why, standards */
-  .ww-list { list-style: none; margin: 0 0 12px; padding: 0; }
-  .ww-item { display: flex; align-items: center; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--hh-line); }
-  .ww-item:last-child { border-bottom: 0; }
-  .ww-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--hh-gold); }
-  .ww-item-text {
-    flex: 1; min-width: 0;
-    font: 400 16px/1.45 var(--hh-sans); color: var(--hh-ink);
-    background: transparent; border: 0; border-radius: 6px; padding: 9px 4px;
-  }
-  .ww-item-text:focus { outline: none; background: var(--hh-field); }
-  .ww-del {
-    flex: 0 0 auto; width: 34px; height: 34px;
-    border: 0; border-radius: 50%; background: transparent;
-    color: var(--hh-ink-3); font: 400 20px/1 var(--hh-sans); cursor: pointer;
-    opacity: 0.55; -webkit-tap-highlight-color: transparent;
-  }
-  .ww-del:hover { opacity: 1; color: var(--hh-red); background: rgba(184, 58, 52, 0.08); }
-  .ww-add { display: flex; gap: 10px; }
-  .ww-add .ww-input { padding: 10px 14px; }
-  .ww-empty { margin: 0 0 12px; font-size: 13.5px; color: var(--hh-ink-3); }
-
-  /* goals */
-  .ww-group { margin-bottom: 14px; }
+  /* goals: grouped nearest first, the deadline under the goal, steps underneath */
+  .ww-group { margin: 6px 0 8px; }
   .ww-group-head {
     display: flex; justify-content: space-between; align-items: baseline;
-    padding: 6px 0 6px; border-bottom: 1px solid var(--hh-line-2);
+    padding: 6px 0; border-bottom: 1px solid var(--hh-line-2);
     font-size: 11.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hh-ink-2);
   }
   .ww-group-head span { font-weight: 500; letter-spacing: 0.04em; color: var(--hh-ink-3); font-variant-numeric: tabular-nums; }
-  .ww-goal { display: flex; align-items: center; gap: 10px; padding: 4px 0 0; }
-
-  /* steps under each goal: the baby steps that get it done */
-  .ww-steps-wrap { list-style: none; padding: 0 0 12px 44px; border-bottom: 1px solid var(--hh-line); }
+  .ww-goal { display: grid; grid-template-columns: 34px minmax(0, 1fr) 30px; grid-template-areas: "check text del" ". due ."; column-gap: 4px; align-items: start; padding-top: 4px; }
+  .ww-goal .ww-check { grid-area: check; margin-top: 5px; }
+  .ww-goal .ww-item-text { grid-area: text; font-weight: 600; padding: 9px 4px 4px; }
+  .ww-goal .ww-del { grid-area: del; }
+  .ww-goal.done .ww-item-text { color: var(--hh-ink-3); text-decoration: line-through; text-decoration-color: var(--hh-line-2); }
+  .ww-due {
+    grid-area: due; justify-self: start; margin: 0 0 4px; padding: 3px 4px;
+    font: 400 13px/1.2 var(--hh-sans); color: var(--hh-ink-2);
+    background: transparent; border: 1px solid transparent; border-radius: 8px;
+  }
+  .ww-due:hover { border-color: var(--hh-line); }
+  .ww-due:focus { outline: none; border-color: var(--hh-gold); background: #fff; }
+  .ww-due.overdue { color: var(--hh-red); }
+  .ww-steps-wrap { list-style: none; padding: 0 0 10px 38px; border-bottom: 1px solid var(--hh-line); }
   .ww-steps-wrap:last-child { border-bottom: 0; }
-  .ww-steps-meta { display: flex; align-items: center; gap: 10px; margin: 0 0 2px; font-size: 12px; color: var(--hh-ink-3); font-variant-numeric: tabular-nums; }
-  .ww-steps-bar { flex: 0 0 110px; height: 4px; border-radius: 2px; background: var(--hh-line); overflow: hidden; }
+  .ww-steps-meta { display: flex; align-items: center; gap: 10px; margin: 2px 0; font-size: 12px; color: var(--hh-ink-3); font-variant-numeric: tabular-nums; }
+  .ww-steps-bar { flex: 0 0 96px; height: 4px; border-radius: 2px; background: var(--hh-line); overflow: hidden; }
   .ww-steps-bar span { display: block; height: 100%; background: var(--hh-gold); border-radius: 2px; }
   .ww-steps { list-style: none; margin: 0; padding: 0; }
-  .ww-step { display: flex; align-items: center; gap: 6px; }
-  .ww-check.sm { width: 28px; height: 28px; }
-  .ww-check.sm span { width: 16px; height: 16px; border-width: 1.5px; }
-  .ww-check.sm input:checked + span::after { width: 7px; height: 4px; border-width: 0 0 2px 2px; }
-  .ww-step-text {
-    flex: 1; min-width: 0;
-    font: 400 14.5px/1.4 var(--hh-sans); color: var(--hh-ink);
-    background: transparent; border: 0; border-radius: 6px; padding: 6px 4px;
-  }
-  .ww-step-text:focus { outline: none; background: var(--hh-field); }
+  .ww-step { display: flex; align-items: flex-start; gap: 2px; }
+  .ww-step .ww-check { margin-top: 1px; }
+  .ww-step-text { font: 400 14px/1.4 var(--hh-sans); padding: 6px 4px; }
   .ww-step.done .ww-step-text { color: var(--hh-ink-3); text-decoration: line-through; text-decoration-color: var(--hh-line-2); }
-  .ww-step-del { width: 28px; height: 28px; font-size: 17px; }
+  .ww-step-del { width: 28px; height: 28px; margin-top: 2px; font-size: 17px; }
   .ww-step-new {
     width: 100%; margin-top: 4px;
     font: 400 14px/1.4 var(--hh-sans); color: var(--hh-ink);
@@ -126,41 +145,17 @@
   }
   .ww-step-new::placeholder { color: #A4ABB8; }
   .ww-step-new:focus { outline: none; border-color: var(--hh-gold); background: #fff; box-shadow: 0 0 0 3px var(--hh-gold-soft); }
-
-  /* note to self: the reminder read before anything else */
-  .ww-note { border-left: 3px solid var(--hh-gold); }
-  .ww-note .ww-head h2 { letter-spacing: 0.14em; }
-  .ww-note .ww-text { min-height: 72px; font-size: 16px; }
   .ww-check { position: relative; flex: 0 0 auto; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
   .ww-check input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
   .ww-check span { width: 20px; height: 20px; border: 1.5px solid var(--hh-dark-500); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; transition: background 0.15s, border-color 0.15s; }
   .ww-check input:checked + span { background: var(--hh-dark-900); border-color: var(--hh-dark-900); }
   .ww-check input:checked + span::after { content: ''; width: 9px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: translateY(-1px) rotate(-45deg); }
   .ww-check input:focus-visible + span { outline: 2px solid var(--hh-gold); outline-offset: 2px; }
-  .ww-goal.done .ww-item-text { color: var(--hh-ink-3); text-decoration: line-through; text-decoration-color: var(--hh-line-2); }
-  .ww-due {
-    flex: 0 0 auto; width: 142px;
-    font: 400 13.5px/1 var(--hh-sans); color: var(--hh-ink-2);
-    background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 8px 6px;
-  }
-  .ww-due:hover { border-color: var(--hh-line); }
-  .ww-due:focus { outline: none; border-color: var(--hh-gold); background: #fff; }
-  .ww-due.overdue { color: var(--hh-red); }
-  .ww-add-goal { display: grid; grid-template-columns: 1fr 150px 150px auto; gap: 10px; }
-  .ww-add-goal .ww-input, .ww-add-goal .ww-select { padding: 10px 12px; font-size: 15px; }
-  @media (max-width: 640px) {
-    .ww-card { padding: 18px 16px 16px; }
-    .ww-add-goal { grid-template-columns: 1fr 1fr; }
-    .ww-add-goal .ww-input:first-child { grid-column: 1 / -1; }
-    .ww-add-goal .hh-btn { grid-column: 1 / -1; }
-    /* the deadline drops under the goal so the goal keeps the full width */
-    .ww-goal { display: grid; grid-template-columns: 34px minmax(0, 1fr) 34px; grid-template-areas: "check text del" ". due ."; column-gap: 8px; }
-    .ww-goal .ww-check { grid-area: check; }
-    .ww-goal .ww-item-text { grid-area: text; }
-    .ww-goal .ww-del { grid-area: del; }
-    .ww-due { grid-area: due; justify-self: start; width: auto; margin: -4px 0 2px; padding: 4px; font-size: 13px; }
-    .ww-steps-wrap { padding-left: 34px; }
-  }
+  .ww-check.sm { width: 28px; height: 28px; }
+  .ww-check.sm span { width: 16px; height: 16px; border-width: 1.5px; }
+  .ww-check.sm input:checked + span::after { width: 7px; height: 4px; border-width: 0 0 2px 2px; }
+  .ww-add-goal { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; margin-top: 10px; }
+  .ww-add-goal input[name="text"] { grid-column: 1 / -1; }
 
   .ww-foot { margin-top: 22px; text-align: center; font-size: 12px; color: var(--hh-ink-3); }
   .ww-saved {
@@ -171,78 +166,141 @@
     opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
   }
   .ww-saved.on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* think, feel, act stack once three columns get too narrow to read */
+  @media (max-width: 900px) {
+    .ww-table.three { grid-template-columns: minmax(0, 1fr); }
+    .ww-table.three .ww-col { border-left: 0; border-top: 1.5px solid var(--hh-dark-900); }
+    .ww-table.three .ww-col:first-child { border-top: 0; }
+  }
+  /* phone: every table is one column, the sheet goes edge to edge */
+  @media (max-width: 680px) {
+    body.hh { padding: 16px 12px 72px; }
+    .ww-sheet { padding: 18px 0 0; background: transparent; border: 0; box-shadow: none; }
+    .ww-table { grid-template-columns: minmax(0, 1fr); }
+    .ww-col { border-left: 0; border-top: 1.5px solid var(--hh-dark-900); }
+    .ww-col:first-child { border-top: 0; }
+    .ww-col-body { padding: 4px 12px 12px; }
+    .ww-note { margin-top: 20px; background: var(--hh-card); }
+    .ww-sec { margin-top: 28px; }
+    /* 16 px keeps iPhone Safari from zooming in when a line is tapped */
+    .ww-item-text, .ww-step-text, .ww-input, .ww-select, .ww-step-new, .ww-note textarea { font-size: 16px; }
+  }
 </style>
 </head>
 <body class="hh">
 <main class="ww">
+  <article class="ww-sheet">
 
-  <header class="ww-hero">
-    <img class="ww-mark" src="hh-logo.svg" alt="" aria-hidden="true">
-    <div class="ww-hero-text">
-      <hr class="hh-rule">
-      <h1 class="hh-wordmark"><b>Winner</b><span>Worksheet</span></h1>
-      <div class="hh-eyebrow">You have to aim higher to hit your mark</div>
-    </div>
-  </header>
+    <header class="ww-doc">
+      <p class="ww-reality">This document below is my reality.<br>Not the outside world</p>
+      <h1 class="ww-title">Mind-System Winner Worksheet</h1>
+      <p class="ww-name">Jacob <b>“the Human Torch”</b> Hes</p>
+      <p class="ww-when"><span>Vision</span><span aria-hidden="true">·</span><input id="visionBy" type="text" data-ww-field="ww:visionBy" placeholder="December 31, 2027" aria-label="Vision date"></p>
+      <p class="ww-be">BE → DO → HAVE. I am already him. It’s already done</p>
+      <hr class="ww-rules">
+    </header>
 
-  <section class="ww-card ww-note" id="note" aria-labelledby="h-note">
-    <div class="ww-head"><h2 id="h-note">Note to self</h2></div>
-    <p class="ww-hint">What you need to read before anything else, especially on the days the fire is low.</p>
-    <textarea class="ww-text" data-ww-field="ww:note" rows="3" placeholder="Baby steps ..." aria-label="Note to self"></textarea>
-  </section>
+    <section class="ww-note" id="note" aria-labelledby="h-note">
+      <h2 id="h-note">Note to self</h2>
+      <textarea data-ww-field="ww:note" rows="2" placeholder="Baby steps ..." aria-label="Note to self"></textarea>
+    </section>
 
-  <section class="ww-card" id="identity" aria-labelledby="h-identity">
-    <div class="ww-head"><span class="ww-num">01</span><h2 id="h-identity">Identity</h2></div>
-    <p class="ww-hint">Who you are becoming. Write it in the present tense, as if it is already true.</p>
-    <textarea class="ww-text" data-ww-field="ww:identity" rows="3" placeholder="I am ..." aria-label="Identity"></textarea>
-  </section>
+    <section class="ww-sec" id="what" aria-labelledby="h-what">
+      <div class="ww-sec-head"><h2 id="h-what">What</h2></div>
+      <div class="ww-table">
+        <div class="ww-col">
+          <h3 class="ww-col-head">Vision</h3>
+          <div class="ww-col-body">
+            <ul class="ww-list" id="visionList"></ul>
+            <form class="ww-add" id="visionForm" autocomplete="off">
+              <input class="ww-input" type="text" placeholder="Add to your vision" aria-label="New vision line">
+              <button class="hh-btn" type="submit">Add</button>
+            </form>
+          </div>
+        </div>
+        <div class="ww-col">
+          <h3 class="ww-col-head">Goals</h3>
+          <div class="ww-col-body">
+            <div class="ww-groups" id="goalGroups"></div>
+            <form class="ww-add-goal" id="goalForm" autocomplete="off">
+              <input class="ww-input" type="text" name="text" placeholder="Add a goal" aria-label="New goal">
+              <select class="ww-select" name="horizon" aria-label="Horizon">
+                <option value="year">This year</option>
+                <option value="quarter">This quarter</option>
+                <option value="month">This month</option>
+              </select>
+              <input class="ww-input" type="date" name="due" aria-label="Deadline">
+              <button class="hh-btn" type="submit">Add</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <section class="ww-card" id="why" aria-labelledby="h-why">
-    <div class="ww-head"><span class="ww-num">02</span><h2 id="h-why">Reasons why</h2><span class="ww-meta" id="whyMeta"></span></div>
-    <p class="ww-hint">Why this matters. The reasons that keep you going when it gets hard.</p>
-    <ul class="ww-list" id="whyList"></ul>
-    <form class="ww-add" id="whyForm" autocomplete="off">
-      <input class="ww-input" type="text" placeholder="Add a reason" aria-label="New reason">
-      <button class="hh-btn" type="submit">Add</button>
-    </form>
-  </section>
+    <section class="ww-sec" id="who" aria-labelledby="h-who">
+      <div class="ww-sec-head"><h2 id="h-who">Who</h2><span>Jacob Hes</span></div>
+      <div class="ww-table three">
+        <div class="ww-col">
+          <h3 class="ww-col-head">Think</h3>
+          <div class="ww-col-body">
+            <ul class="ww-list" id="thinkList"></ul>
+            <form class="ww-add" id="thinkForm" autocomplete="off">
+              <input class="ww-input" type="text" placeholder="Add how you think" aria-label="New think line">
+              <button class="hh-btn" type="submit">Add</button>
+            </form>
+          </div>
+        </div>
+        <div class="ww-col">
+          <h3 class="ww-col-head">Feel</h3>
+          <div class="ww-col-body">
+            <ul class="ww-list" id="feelList"></ul>
+            <form class="ww-add" id="feelForm" autocomplete="off">
+              <input class="ww-input" type="text" placeholder="Add how you feel" aria-label="New feel line">
+              <button class="hh-btn" type="submit">Add</button>
+            </form>
+          </div>
+        </div>
+        <div class="ww-col">
+          <h3 class="ww-col-head">Act</h3>
+          <div class="ww-col-body">
+            <ul class="ww-list" id="actList"></ul>
+            <form class="ww-add" id="actForm" autocomplete="off">
+              <input class="ww-input" type="text" placeholder="Add how you act" aria-label="New act line">
+              <button class="hh-btn" type="submit">Add</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <section class="ww-card" id="vision" aria-labelledby="h-vision">
-    <div class="ww-head"><span class="ww-num">03</span><h2 id="h-vision">Vision</h2></div>
-    <p class="ww-hint">Where you are when it has worked. Describe it as if it has already happened.</p>
-    <div class="ww-by">
-      <label for="visionBy">By</label>
-      <input class="ww-input" id="visionBy" type="text" inputmode="numeric" data-ww-field="ww:visionBy" placeholder="Year">
-    </div>
-    <textarea class="ww-text" data-ww-field="ww:vision" rows="4" placeholder="It is ..." aria-label="Vision"></textarea>
-  </section>
+    <section class="ww-sec" id="why" aria-labelledby="h-why">
+      <div class="ww-sec-head"><h2 id="h-why">Why</h2></div>
+      <div class="ww-table">
+        <div class="ww-col">
+          <h3 class="ww-col-head">Pleasure</h3>
+          <div class="ww-col-body">
+            <ul class="ww-list" id="pleasureList"></ul>
+            <form class="ww-add" id="pleasureForm" autocomplete="off">
+              <input class="ww-input" type="text" placeholder="Add a reason" aria-label="New pleasure reason">
+              <button class="hh-btn" type="submit">Add</button>
+            </form>
+          </div>
+        </div>
+        <div class="ww-col">
+          <h3 class="ww-col-head">Pain</h3>
+          <div class="ww-col-body">
+            <ul class="ww-list" id="painList"></ul>
+            <form class="ww-add" id="painForm" autocomplete="off">
+              <input class="ww-input" type="text" placeholder="Add a reason" aria-label="New pain reason">
+              <button class="hh-btn" type="submit">Add</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <section class="ww-card" id="goals" aria-labelledby="h-goals">
-    <div class="ww-head"><span class="ww-num">04</span><h2 id="h-goals">Goals</h2><span class="ww-meta" id="goalsMeta"></span></div>
-    <p class="ww-hint">Concrete and measurable, each with a deadline, broken into small steps. Tick a step when it is done.</p>
-    <div id="goalGroups"></div>
-    <form class="ww-add-goal" id="goalForm" autocomplete="off">
-      <input class="ww-input" type="text" name="text" placeholder="Add a goal" aria-label="New goal">
-      <select class="ww-select" name="horizon" aria-label="Horizon">
-        <option value="year">This year</option>
-        <option value="quarter">This quarter</option>
-        <option value="month">This month</option>
-      </select>
-      <input class="ww-input" type="date" name="due" aria-label="Deadline">
-      <button class="hh-btn" type="submit">Add</button>
-    </form>
-  </section>
-
-  <section class="ww-card" id="standards" aria-labelledby="h-standards">
-    <div class="ww-head"><span class="ww-num">05</span><h2 id="h-standards">Standards</h2><span class="ww-meta" id="standardsMeta"></span></div>
-    <p class="ww-hint">Your non-negotiables. What you do every day, whatever happens.</p>
-    <ul class="ww-list" id="standardsList"></ul>
-    <form class="ww-add" id="standardsForm" autocomplete="off">
-      <input class="ww-input" type="text" placeholder="Add a standard" aria-label="New standard">
-      <button class="hh-btn" type="submit">Add</button>
-    </form>
-  </section>
-
+  </article>
   <p class="ww-foot">Saves as you type, in this browser and to your other devices.</p>
 </main>
 <div class="ww-saved" id="wwSaved" role="status" aria-live="polite">Saved</div>
@@ -253,8 +311,12 @@
   // Everything lives under the ww: prefix in localStorage and syncs as one
   // cloud row (appKey "winner"). Lists are arrays of { id, ... } so sync.js
   // merges them item by item across devices.
+  // The layout follows Jacob's own worksheet document: WHAT (vision, goals),
+  // WHO (think, feel, act) and WHY (pleasure, pain). The older keys
+  // ww:identity, ww:vision, ww:why and ww:standards are no longer shown;
+  // their content moved into these columns on 2026-11-29.
   const P = 'ww:';
-  const K = { why: P + 'why', goals: P + 'goals', standards: P + 'standards' };
+  const K = { goals: P + 'goals' };
   // Nearest first: this month's baby steps sit on top, the year's goals below.
   const HORIZONS = [['month', 'This month'], ['quarter', 'This quarter'], ['year', 'This year']];
   const $ = (s, r) => (r || document).querySelector(s);
@@ -286,51 +348,73 @@
   window.addEventListener('pagehide', flushPending);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPending(); });
 
-  // ---------- free text: identity, vision, its year ----------
+  // Text boxes grow with their text, so a long line wraps instead of hiding.
+  function autosize(el) {
+    if (!el || el.tagName !== 'TEXTAREA') return;
+    el.style.height = 'auto';
+    el.style.height = el.scrollHeight + 'px';
+  }
+  const sizeAll = (root) => (root || document).querySelectorAll('textarea').forEach(autosize);
+  // Enter saves the line; Shift+Enter starts a new line inside it.
+  function enterSaves(e, cls) {
+    if (e.key !== 'Enter' || e.shiftKey || e.isComposing || !e.target.classList.contains(cls)) return false;
+    e.preventDefault();
+    e.target.blur();
+    return true;
+  }
+
+  // ---------- free text: the note to self, the vision date ----------
   const fields = Array.from(document.querySelectorAll('[data-ww-field]'));
-  function autosize(el) { if (el.tagName === 'TEXTAREA') { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }
+  const fitsContent = !!(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'));
+  function fit(el) {
+    if (el.tagName === 'TEXTAREA') autosize(el);
+    else if (!fitsContent) el.style.width = Math.max(6, (el.value || el.placeholder || '').length + 1) + 'ch';
+  }
   fields.forEach((el) => {
     const key = 'f:' + el.dataset.wwField;
     const flush = () => { if (el.value !== read(el.dataset.wwField, '')) write(el.dataset.wwField, el.value); };
-    el.addEventListener('input', () => { autosize(el); later(key, flush); });
+    el.addEventListener('input', () => { fit(el); later(key, flush); });
     el.addEventListener('blur', () => { now(key); flush(); });
+    if (el.tagName === 'INPUT') el.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.blur(); });
   });
   function paintFields() {
     fields.forEach((el) => {
       if (document.activeElement === el) return;
       const v = read(el.dataset.wwField, '');
       if (el.value !== v) el.value = typeof v === 'string' ? v : '';
-      autosize(el);
+      fit(el);
     });
   }
 
-  // ---------- simple lists: reasons why, standards ----------
-  function simpleList(key, listId, formId, metaId, noun) {
-    const host = $('#' + listId), form = $('#' + formId), meta = $('#' + metaId), input = $('input', form);
+  // ---------- the columns: vision, think, feel, act, pleasure, pain ----------
+  function simpleList(key, listId, formId, noun) {
+    const host = $('#' + listId), form = $('#' + formId), input = $('input', form);
     function render(force) {
       if (!force && focusedIn(host)) return;
       const items = readList(key);
-      meta.textContent = items.length ? items.length + ' ' + (items.length === 1 ? noun : noun + 's') : '';
       host.innerHTML = items.map((it) =>
-        '<li class="ww-item" data-id="' + esc(it.id) + '"><span class="ww-dot" aria-hidden="true"></span>'
-        + '<input class="ww-item-text" type="text" value="' + esc(it.text) + '" aria-label="' + noun + '">'
-        + '<button class="ww-del" type="button" aria-label="Remove">&times;</button></li>').join('');
+        '<li class="ww-item" data-id="' + esc(it.id) + '">'
+        + '<textarea class="ww-item-text" rows="1" aria-label="' + noun + '">' + esc(it.text) + '</textarea>'
+        + '<button class="ww-del" type="button" aria-label="Remove">&times;</button></li>').join('')
+        || '<li class="ww-empty">Nothing here yet.</li>';
+      sizeAll(host);
     }
     function update(id, text) {
       const items = readList(key), it = items.find((x) => x.id === id);
       if (it && it.text !== text) { it.text = text; write(key, items); }
     }
     host.addEventListener('input', (e) => {
-      const li = e.target.closest('.ww-item'); if (!li) return;
-      const id = li.dataset.id, input = e.target;
-      later(key + ':' + id, () => update(id, input.value));
+      const li = e.target.closest('.ww-item'); if (!li || !e.target.classList.contains('ww-item-text')) return;
+      autosize(e.target);
+      const id = li.dataset.id, box = e.target;
+      later(key + ':' + id, () => update(id, box.value));
     });
     host.addEventListener('focusout', (e) => {
       const li = e.target.closest('.ww-item'); if (!li || !e.target.classList.contains('ww-item-text')) return;
       now(key + ':' + li.dataset.id);
       update(li.dataset.id, e.target.value);
     });
-    host.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('ww-item-text')) e.target.blur(); });
+    host.addEventListener('keydown', (e) => { enterSaves(e, 'ww-item-text'); });
     host.addEventListener('click', (e) => {
       const b = e.target.closest('.ww-del'); if (!b) return;
       const id = b.closest('.ww-item').dataset.id;
@@ -348,17 +432,21 @@
     });
     return render;
   }
-  const renderWhy = simpleList(K.why, 'whyList', 'whyForm', 'whyMeta', 'reason');
-  const renderStandards = simpleList(K.standards, 'standardsList', 'standardsForm', 'standardsMeta', 'standard');
+  const lists = [
+    simpleList(P + 'visionItems', 'visionList', 'visionForm', 'Vision'),
+    simpleList(P + 'think', 'thinkList', 'thinkForm', 'Think'),
+    simpleList(P + 'feel', 'feelList', 'feelForm', 'Feel'),
+    simpleList(P + 'act', 'actList', 'actForm', 'Act'),
+    simpleList(P + 'pleasure', 'pleasureList', 'pleasureForm', 'Pleasure'),
+    simpleList(P + 'pain', 'painList', 'painForm', 'Pain'),
+  ];
 
   // ---------- goals ----------
-  const goalHost = $('#goalGroups'), goalForm = $('#goalForm'), goalsMeta = $('#goalsMeta');
+  const goalHost = $('#goalGroups'), goalForm = $('#goalForm');
   const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   function renderGoals(force) {
     if (!force && focusedIn(goalHost)) return;
     const goals = readList(K.goals), today = todayIso();
-    const done = goals.filter((g) => g.done).length;
-    goalsMeta.textContent = goals.length ? done + ' / ' + goals.length + ' done' : '';
     goalHost.innerHTML = HORIZONS.map(([h, label]) => {
       const list = goals.filter((g) => (g.horizon || 'year') === h);
       if (!list.length) return '';
@@ -368,12 +456,13 @@
         + list.map((g) =>
           '<li class="ww-goal' + (g.done ? ' done' : '') + '" data-id="' + esc(g.id) + '">'
           + '<label class="ww-check"><input type="checkbox"' + (g.done ? ' checked' : '') + ' aria-label="Done"><span></span></label>'
-          + '<input class="ww-item-text" type="text" value="' + esc(g.text) + '" aria-label="Goal">'
+          + '<textarea class="ww-item-text" rows="1" aria-label="Goal">' + esc(g.text) + '</textarea>'
           + '<input class="ww-due' + (!g.done && g.due && g.due < today ? ' overdue' : '') + '" type="date" value="' + esc(g.due || '') + '" aria-label="Deadline">'
           + '<button class="ww-del" type="button" aria-label="Remove">&times;</button></li>'
           + stepsHtml(g)).join('')
         + '</ul></div>';
     }).join('') || '<p class="ww-empty">No goals yet.</p>';
+    sizeAll(goalHost);
   }
   // A goal's steps: [{ id, text, done }], kept inside the goal.
   const stepsOf = (g) => (Array.isArray(g.steps) ? g.steps.filter((x) => x && typeof x === 'object' && x.id) : []);
@@ -385,7 +474,7 @@
       + '<ul class="ww-steps">' + steps.map((x) =>
         '<li class="ww-step' + (x.done ? ' done' : '') + '" data-step="' + esc(x.id) + '">'
         + '<label class="ww-check sm"><input type="checkbox"' + (x.done ? ' checked' : '') + ' aria-label="Step done"><span></span></label>'
-        + '<input class="ww-step-text" type="text" value="' + esc(x.text) + '" aria-label="Step">'
+        + '<textarea class="ww-step-text" rows="1" aria-label="Step">' + esc(x.text) + '</textarea>'
         + '<button class="ww-del ww-step-del" type="button" aria-label="Remove step">&times;</button></li>').join('') + '</ul>'
       + '<input class="ww-step-new" type="text" placeholder="Add a step, press Enter" aria-label="New step">'
       + '</li>';
@@ -410,8 +499,9 @@
   }
   goalHost.addEventListener('input', (e) => {
     const li = e.target.closest('.ww-goal'); if (!li || !e.target.classList.contains('ww-item-text')) return;
-    const id = li.dataset.id, input = e.target;
-    later('g:' + id, () => patchGoal(id, { text: input.value }));
+    autosize(e.target);
+    const id = li.dataset.id, box = e.target;
+    later('g:' + id, () => patchGoal(id, { text: box.value }));
   });
   goalHost.addEventListener('focusout', (e) => {
     const li = e.target.closest('.ww-goal'); if (!li || !e.target.classList.contains('ww-item-text')) return;
@@ -423,7 +513,7 @@
     if (e.target.type === 'checkbox') patchGoal(li.dataset.id, { done: e.target.checked }, true);
     else if (e.target.classList.contains('ww-due')) patchGoal(li.dataset.id, { due: e.target.value }, true);
   });
-  goalHost.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('ww-item-text')) e.target.blur(); });
+  goalHost.addEventListener('keydown', (e) => { enterSaves(e, 'ww-item-text'); });
   goalHost.addEventListener('click', (e) => {
     const b = e.target.closest('.ww-goal .ww-del'); if (!b) return;
     const id = b.closest('.ww-goal').dataset.id;
@@ -438,11 +528,12 @@
   });
   goalHost.addEventListener('input', (e) => {
     const st = e.target.closest('.ww-step'); if (!st || !e.target.classList.contains('ww-step-text')) return;
-    const gid = st.closest('.ww-steps-wrap').dataset.goal, sid = st.dataset.step, input = e.target;
+    autosize(e.target);
+    const gid = st.closest('.ww-steps-wrap').dataset.goal, sid = st.dataset.step, box = e.target;
     later('s:' + gid + ':' + sid, () => patchSteps(gid, (steps) => {
       const x = steps.find((y) => y.id === sid);
-      if (!x || x.text === input.value) return null;
-      return steps.map((y) => (y.id === sid ? Object.assign({}, y, { text: input.value }) : y));
+      if (!x || x.text === box.value) return null;
+      return steps.map((y) => (y.id === sid ? Object.assign({}, y, { text: box.value }) : y));
     }));
   });
   goalHost.addEventListener('focusout', (e) => {
@@ -456,7 +547,7 @@
   });
   goalHost.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return;
-    if (e.target.classList.contains('ww-step-text')) { e.target.blur(); return; }
+    if (enterSaves(e, 'ww-step-text')) return;
     if (!e.target.classList.contains('ww-step-new')) return;
     e.preventDefault();
     const text = e.target.value.trim(); if (!text) return;
@@ -477,9 +568,12 @@
     goalForm.text.focus();
   });
 
-  function renderAll(force) { paintFields(); renderWhy(force); renderGoals(force); renderStandards(force); }
+  function renderAll(force) { paintFields(); lists.forEach((render) => render(force)); renderGoals(force); }
   renderAll(true);
-  window.addEventListener('resize', () => fields.forEach(autosize));
+  // Column widths change with the window, and so do the heights of wrapped lines.
+  let resizeFrame = 0;
+  window.addEventListener('resize', () => { cancelAnimationFrame(resizeFrame); resizeFrame = requestAnimationFrame(() => sizeAll()); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => sizeAll());
 
   // Cloud sync: one row for the whole worksheet. Remote changes wait while
   // a field has focus, so typing is never overwritten mid-word.
