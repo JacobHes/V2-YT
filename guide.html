@@ -33,7 +33,7 @@
   .toc ol { margin: 0; padding: 0 0 0 22px; columns: 2; column-gap: 24px; }
   .toc li { margin: 0 0 6px; font-size: 13.5px; break-inside: avoid; }
   .toc a { color: var(--lab-ink); text-decoration: none; border-bottom: 1px solid var(--lab-rule-faint); }
-  .toc a:hover { border-bottom-color: var(--lab-ink); }
+  .toc a:hover { border-bottom-color: var(--hh-gold); }
   @media (max-width: 480px) { .toc ol { columns: 1; } }
 
   /* a section is a sheet */
@@ -46,12 +46,12 @@
   }
   .sheet-head .open {
     margin-left: auto;
-    font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
     color: var(--lab-ink); text-decoration: none;
-    border: 1px solid var(--lab-ink); border-radius: 2px; padding: 5px 9px;
+    border: 1px solid var(--lab-rule); border-radius: 999px; padding: 6px 14px;
     white-space: nowrap;
   }
-  .sheet-head .open:hover { background: var(--lab-ink); color: var(--lab-sheet); }
+  .sheet-head .open:hover { background: var(--hh-dark-900); border-color: var(--hh-dark-900); color: #fff; }
   .purpose { margin: 10px 0 12px; font-size: 14.5px; line-height: 1.55; color: var(--lab-ink); }
   .sheet h3 {
     margin: 16px 0 6px;
@@ -67,12 +67,12 @@
 
   /* a small typed table */
   table { width: 100%; border-collapse: collapse; margin: 6px 0 4px; font-size: 13px; }
-  th { text-align: left; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--lab-ink-dim); font-weight: 700; padding: 4px 8px 6px 0; border-bottom: 3px double var(--lab-rule); }
+  th { text-align: left; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--lab-ink-dim); font-weight: 700; padding: 4px 8px 6px 0; border-bottom: 1px solid var(--lab-rule); }
   td { padding: 6px 8px 6px 0; border-bottom: 1px solid var(--lab-rule-faint); vertical-align: top; line-height: 1.45; }
   tr:last-child td { border-bottom: 0; }
   .wrap { overflow-x: auto; }
 
-  .note { margin: 12px 0 0; padding: 10px 12px; border: 1px dashed var(--lab-rule); font-size: 13px; line-height: 1.55; color: var(--lab-ink); }
+  .note { margin: 12px 0 0; padding: 11px 14px; border: 1px solid var(--lab-rule-faint); border-radius: var(--lab-radius-sm); background: var(--lab-sheet-2); font-size: 13px; line-height: 1.55; color: var(--lab-ink); }
   .note.red { border-color: var(--lab-red); color: var(--lab-red); background: var(--lab-red-soft); }
   .foot { margin-top: 26px; text-align: center; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--lab-ink-dim); }
 </style>
@@ -135,7 +135,7 @@
     <h3>What each tab shows</h3>
     <ul>
       <li><b>Net worth</b>: total across bank, stocks, crypto and other accounts, a history chart, a category breakdown, and the recent activity log.</li>
-      <li><b>Subs</b>: active subscriptions and monthly burn, split personal and business, with an auto-deduct switch per subscription.</li>
+      <li><b>Subs</b> (Subscriptions &amp; Bills): the monthly burn split into Business and Personal, with Housing (rent, electricity, internet) as its own group inside Personal. Amounts are what is actually billed, at today's rate for foreign currencies; tap an item's kind to move it between Personal, Housing and Business.</li>
       <li><b>Orders</b>: money expected to land, with a button to deduct it into an account once it arrives.</li>
       <li><b>Wishlist</b>: items priced as a percentage of your current net worth.</li>
       <li><b>Faktury</b>: outgoing invoices pulled from iDoklad.</li>

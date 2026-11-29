@@ -1,99 +1,105 @@
 /* =============================================================
- * Lab theme: tokens and utilities. Loaded by every page.
+ * Theme: tokens and utilities. Loaded by every page.
  *
- * A 1940s laboratory: paper on the desk, walnut and chalkboard around it.
- * Typewriter ink for anything typed, one poster face for headings, fountain-
- * pen inks for categories. No glass, no glow, no blur. Decoration only where
- * it says something: a stamp marks a state, never a corner.
+ * The HesHigher look (since 2026-11-29): clean white cards on a light grey
+ * page, near-black ink, the logo's gold as the one accent, Helvetica-style
+ * type, soft shadows and rounded corners. The palette itself lives once in
+ * hh-theme.css; this file maps it onto the --lab-* names the pages were
+ * written against (the previous "laboratory" theme), so every page
+ * stylesheet picks up the new values without renaming anything.
  *
- * Reads first, decorates second. Nothing informative is smaller than 10.5px
- * or lighter than --lab-ink-dim.
+ * Gold is decoration and emphasis, never body text on white (use
+ * --hh-gold-ink there). Nothing informative is smaller than 11px or lighter
+ * than --lab-ink-dim.
  * ============================================================= */
+@import url("hh-theme.css");
 
 :root {
-  /* paper */
-  --lab-paper:      #E6DBC2;   /* the desk: aged buff */
-  --lab-paper-deep: #D9CCAB;   /* edges, secondary surfaces */
-  --lab-sheet:      #F2EAD8;   /* a fresh sheet on the desk */
-  --lab-sheet-2:    #EBE1CA;   /* insets, the second sheet in a stack */
+  /* surfaces */
+  --lab-paper:      var(--hh-bg);       /* the page */
+  --lab-paper-deep: #E9EAED;            /* tracks, secondary surfaces */
+  --lab-sheet:      var(--hh-card);     /* a card */
+  --lab-sheet-2:    var(--hh-field);    /* insets, fields */
 
-  /* the room */
-  --lab-wood:       #2B2219;   /* walnut: the bars */
-  --lab-wood-edge:  #1A140E;
-  --lab-board:      #1E2822;   /* chalkboard: the drawer */
-  --lab-chalk:      #E9E2D0;   /* text on wood or board */
-  --lab-chalk-dim:  rgba(233, 226, 208, 0.62);
+  /* the bars: top bar and menu */
+  --lab-wood:       var(--hh-dark-900);
+  --lab-wood-edge:  var(--hh-dark-950);
+  --lab-board:      var(--hh-dark-900);
+  --lab-chalk:      #F4F4F6;
+  --lab-chalk-dim:  rgba(244, 244, 246, 0.6);
 
   /* ink */
-  --lab-ink:      #211C16;
-  --lab-ink-dim:  #4F473C;
-  --lab-pencil:   #7A7060;     /* decoration and disabled, never content */
-  --lab-rule:       rgba(33, 28, 22, 0.55);
-  --lab-rule-faint: rgba(33, 28, 22, 0.16);
+  --lab-ink:        var(--hh-ink);
+  --lab-ink-dim:    var(--hh-ink-2);
+  --lab-pencil:     var(--hh-ink-3);    /* decoration and disabled, never content */
+  --lab-rule:       var(--hh-line-2);
+  --lab-rule-faint: var(--hh-line);
 
-  /* the stamp */
-  --lab-red:      #A9322A;
-  --lab-red-soft: rgba(169, 50, 42, 0.10);
+  /* alerts */
+  --lab-red:      var(--hh-red);
+  --lab-red-soft: rgba(184, 58, 52, 0.08);
 
-  /* category inks. Fountain pen, not neon. */
-  --acc-mover:  #2C4D7F;   /* Prussian blue */
-  --acc-prep:   #8D6A1F;   /* ochre */
-  --acc-admin:  #5C564C;   /* graphite */
-  --acc-inner:  #6F3C5D;   /* plum */
-  --acc-done:   #3F6C48;   /* the green of an approval stamp */
+  /* accents: gold is the brand, the rest stay quiet */
+  --acc-mover:  var(--hh-dark-900);     /* data marks: bars, rings, progress */
+  --acc-prep:   var(--hh-gold-ink);     /* attention: renewals, due soon */
+  --acc-admin:  var(--hh-ink-3);
+  --acc-inner:  var(--hh-ink-2);
+  --acc-done:   #2F7D4F;
   --acc-arrow:  var(--lab-red);
-  --acc-green:  var(--acc-done);   /* alias: grant-applied reads this name */
+  --acc-green:  var(--acc-done);
+  --acc-gold:   var(--hh-gold);
 
-  /* the switch, on. Livelier than the stamp green so "on" reads at a glance. */
-  --lab-switch-on: #3E8A55;
+  /* a switch that is on */
+  --lab-switch-on: var(--hh-dark-900);
 
-  --lab-type:    'American Typewriter', 'Courier Prime', 'Courier New', Courier, monospace;
-  --lab-display: 'Futura', 'Futura PT', 'Century Gothic', 'Trebuchet MS', 'Helvetica Neue', Arial, sans-serif;
+  --lab-type:    var(--hh-sans);
+  --lab-display: var(--hh-sans);
 
-  /* Paper fibre: brown speckle at low alpha, generated, no file. */
-  --lab-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.20  0 0 0 0 0.15  0 0 0 0 0.08  0 0 0 0.16 0'/></filter><rect width='220' height='220' filter='url(%23n)'/></svg>");
-  /* Worn ink for stamps: mostly opaque, thin in patches. */
-  --lab-stamp-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='0.6' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 0.45'/></filter><rect width='160' height='160' filter='url(%23m)'/></svg>");
+  /* shapes */
+  --lab-radius:    14px;                /* cards */
+  --lab-radius-sm: 10px;                /* fields, small boxes */
+  --lab-shadow:    0 1px 2px rgba(18, 19, 22, 0.04), 0 6px 20px rgba(18, 19, 22, 0.05);
+
+  /* retired decoration from the old theme */
+  --lab-noise: none;
+  --lab-stamp-mask: none;
 }
 
-/* ---------- page ground: paper, fibre, a vignette ---------- */
+/* ---------- page ground ---------- */
 
 .lab-root {
   min-height: 100%;
-  background-color: var(--lab-paper);
-  background-image:
-    var(--lab-noise),
-    radial-gradient(ellipse at center, transparent 58%, rgba(70, 52, 24, 0.18) 100%);
+  background: var(--lab-paper);
   color: var(--lab-ink);
   font-family: var(--lab-type);
 }
 
 /* ---------- type scale ---------- */
 
-/* Typed labels: small caps on a typewriter. The floor for anything read. */
+/* Small labels: caps, gently tracked. */
 .lab-label {
   font-family: var(--lab-type);
-  font-size: 10.5px;
-  letter-spacing: 0.14em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--lab-ink-dim);
 }
-/* Headings: the poster face, tracked wide. */
+/* Headings: bold caps, tracked like the wordmark. */
 .lab-heading {
   font-family: var(--lab-display);
   font-size: 14px;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--lab-ink);
 }
 .lab-body {
   font-family: var(--lab-type);
-  font-size: 14.5px;
+  font-size: 15px;
   line-height: 1.5;
   color: var(--lab-ink);
 }
-/* Large figures: the poster face, no tracking. */
 .lab-figure {
   font-family: var(--lab-display);
   font-weight: 700;
@@ -101,99 +107,86 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- the rubber stamp: only ever for a state ---------- */
+/* ---------- a status badge (the old rubber stamp) ---------- */
 
 .lab-stamp {
   display: inline-block;
-  padding: 3px 9px 2px;
-  border: 2px solid currentColor;
-  border-radius: 3px;
+  padding: 3px 9px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
   font-family: var(--lab-display);
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: 0.2em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  line-height: 1.1;
+  line-height: 1.2;
   color: var(--lab-red);
-  opacity: 0.9;
-  transform: rotate(-4deg);
-  mix-blend-mode: multiply;
-  -webkit-mask-image: var(--lab-stamp-mask);
-  mask-image: var(--lab-stamp-mask);
-  -webkit-mask-size: 160px 160px;
-  mask-size: 160px 160px;
   pointer-events: none;
   white-space: nowrap;
 }
 
-/* ---------- a sheet of paper ---------- */
+/* ---------- a card ---------- */
 
 .lab-sheet {
   position: relative;
   background: var(--lab-sheet);
-  border: 1px solid var(--lab-rule);
-  border-radius: 0;
-  box-shadow:
-    2px 2px 0 var(--lab-sheet-2),
-    3px 3px 0 var(--lab-rule-faint);
+  border: 1px solid var(--lab-rule-faint);
+  border-radius: var(--lab-radius);
+  box-shadow: var(--lab-shadow);
 }
-/* Section header on a double rule, the way a typed form divides itself. */
 .lab-sheet-head {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding-bottom: 7px;
-  margin-bottom: 12px;
-  border-bottom: 3px double var(--lab-rule);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--lab-rule-faint);
 }
 
 /* ---------- controls ---------- */
 
-/* A button is a typed label in a box. Primary is inked in. */
 .lab-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   min-height: 40px;
-  padding: 9px 16px;
-  border: 1px solid var(--lab-ink);
-  border-radius: 2px;
+  padding: 0 18px;
+  border: 1px solid var(--lab-rule);
+  border-radius: 999px;
   background: var(--lab-sheet);
   color: var(--lab-ink);
   font-family: var(--lab-type);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
   cursor: pointer;
   box-shadow: none;
   text-shadow: none;
   -webkit-tap-highlight-color: transparent;
 }
-.lab-btn:hover { background: var(--lab-ink); color: var(--lab-sheet); }
-.lab-btn-primary { background: var(--lab-ink); color: var(--lab-sheet); }
-.lab-btn-primary:hover { background: var(--lab-ink-dim); }
+.lab-btn:hover { border-color: var(--lab-ink); }
+.lab-btn-primary { background: var(--hh-dark-900); border-color: var(--hh-dark-900); color: #fff; }
+.lab-btn-primary:hover { background: var(--hh-dark-700); border-color: var(--hh-dark-700); }
 .lab-btn-danger { border-color: var(--lab-red); color: var(--lab-red); background: transparent; }
-.lab-btn-danger:hover { background: var(--lab-red); color: var(--lab-sheet); }
+.lab-btn-danger:hover { background: var(--lab-red-soft); }
+.lab-btn:focus-visible { outline: 2px solid var(--hh-gold); outline-offset: 2px; }
 
-/* A form field: a line to type on, nothing else. */
 .lab-input {
-  border: 0;
-  border-bottom: 1px solid var(--lab-rule);
-  border-radius: 0;
-  background: transparent;
+  border: 1px solid var(--lab-rule-faint);
+  border-radius: var(--lab-radius-sm);
+  background: var(--lab-sheet-2);
   color: var(--lab-ink);
   font-family: var(--lab-type);
-  font-size: 14px;
-  padding: 9px 4px;
+  font-size: 15px;
+  padding: 10px 12px;
   outline: none;
-  box-shadow: inset 0 -1px 0 transparent;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
 }
-.lab-input:focus { box-shadow: inset 0 -1px 0 var(--lab-ink); }
+.lab-input:focus { background: #fff; border-color: var(--hh-gold); box-shadow: 0 0 0 3px var(--hh-gold-soft); }
 .lab-input::placeholder { color: var(--lab-pencil); }
 
-/* The switch. A pill, paper when off, green when on.
+/* The switch: grey when off, black when on.
  * Apply to <input type="checkbox">; the knob is drawn by ::after. */
 .lab-switch {
   appearance: none;
@@ -203,32 +196,30 @@
   width: 46px;
   height: 26px;
   margin: 0;
-  border: 1px solid var(--lab-rule);
+  border: 0;
   border-radius: 13px;
   background: var(--lab-paper-deep);
   cursor: pointer;
   vertical-align: middle;
-  transition: background 0.18s, border-color 0.18s;
+  transition: background 0.18s;
   -webkit-tap-highlight-color: transparent;
 }
 .lab-switch::after {
   content: '';
   position: absolute;
-  top: 2px;
-  left: 2px;
+  top: 3px;
+  left: 3px;
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--lab-sheet);
-  border: 1px solid var(--lab-rule);
-  box-sizing: border-box;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(18, 19, 22, 0.25);
   transition: transform 0.18s;
 }
-.lab-switch:checked { background: var(--lab-switch-on); border-color: var(--lab-switch-on); }
-.lab-switch:checked::after { transform: translateX(20px); border-color: transparent; }
+.lab-switch:checked { background: var(--lab-switch-on); }
+.lab-switch:checked::after { transform: translateX(20px); }
 .lab-switch:disabled { opacity: 0.45; cursor: default; }
-/* Label left, switch right, tap target 44px tall. */
+.lab-switch:focus-visible { outline: 2px solid var(--hh-gold); outline-offset: 2px; }
 .lab-switch-row {
   display: flex;
   align-items: center;
@@ -240,34 +231,34 @@
 }
 .lab-switch-row:last-child { border-bottom: 0; }
 
-/* A square checkbox, inked when ticked. For lists, where a switch is too big. */
+/* A checkbox for lists, where a switch is too big. */
 .lab-check {
   appearance: none;
   -webkit-appearance: none;
   position: relative;
   flex-shrink: 0;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   margin: 0;
-  border: 1px solid var(--lab-ink);
-  border-radius: 2px;
-  background: var(--lab-sheet);
+  border: 1.5px solid var(--lab-pencil);
+  border-radius: 6px;
+  background: #fff;
   cursor: pointer;
 }
-.lab-check:checked { background: var(--lab-ink); }
+.lab-check:checked { background: var(--hh-dark-900); border-color: var(--hh-dark-900); }
 .lab-check:checked::after {
   content: '';
   position: absolute;
-  left: 5px;
-  top: 1px;
+  left: 6px;
+  top: 2px;
   width: 5px;
   height: 10px;
-  border: solid var(--lab-sheet);
+  border: solid #fff;
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
 
-/* ---------- category inks ---------- */
+/* ---------- accent colours ---------- */
 
 .t-mover { color: var(--acc-mover); }
 .t-prep  { color: var(--acc-prep); }
@@ -275,3 +266,4 @@
 .t-inner { color: var(--acc-inner); }
 .t-done  { color: var(--acc-done); }
 .t-arrow { color: var(--acc-arrow); }
+.t-gold  { color: var(--hh-gold-ink); }
