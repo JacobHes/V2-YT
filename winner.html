@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/api/config"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C1524">
+<title>Winner Worksheet · Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sync.js" defer></script>
+<script src="topbar.js" defer></script>
+<link rel="stylesheet" href="hh-theme.css">
+<style>
+  body.hh { padding: 24px 18px 72px; }
+  .ww { max-width: 820px; margin: 0 auto; }
+
+  /* ---------- hero: the cover, as a card ---------- */
+  .ww-hero {
+    position: relative; overflow: hidden;
+    padding: 38px 34px 34px;
+    border-radius: var(--hh-radius);
+    background: radial-gradient(120% 140% at 85% 70%, #2A2E36 0%, var(--hh-navy-900) 45%, var(--hh-navy-950) 100%);
+    color: #F4F4F8;
+    box-shadow: var(--hh-shadow);
+  }
+  .ww-hero .hh-rule { margin-bottom: 20px; }
+  .ww-hero .hh-wordmark { font-size: clamp(30px, 7vw, 46px); }
+  .ww-hero .hh-wordmark span { color: #D9DCE3; }
+  .ww-hero .hh-eyebrow { margin-top: 18px; }
+  .ww-rings { position: absolute; right: -90px; top: 50%; width: 360px; height: 360px; transform: translateY(-50%); pointer-events: none; }
+  .ww-rings circle { fill: none; stroke: rgba(222, 186, 117, 0.32); stroke-width: 1.2; }
+  .ww-rings circle.faint { stroke: rgba(222, 186, 117, 0.14); }
+  .ww-rings circle.dot { fill: var(--hh-gold); stroke: none; }
+  .ww-hero-text { position: relative; max-width: 470px; }
+  @media (max-width: 560px) {
+    .ww-hero { padding: 30px 22px 26px; }
+    .ww-rings { width: 300px; height: 300px; right: -190px; opacity: 0.6; }
+  }
+
+  /* ---------- section cards ---------- */
+  .ww-card {
+    margin-top: 16px; padding: 22px 24px 20px;
+    background: var(--hh-card);
+    border: 1px solid var(--hh-line);
+    border-radius: var(--hh-radius);
+    box-shadow: 0 1px 2px rgba(12, 21, 36, 0.03);
+  }
+  .ww-head { display: flex; align-items: baseline; gap: 12px; }
+  .ww-num { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; color: var(--hh-gold-ink); font-variant-numeric: tabular-nums; }
+  .ww-head h2 { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hh-ink); }
+  .ww-meta { margin-left: auto; font-size: 12px; color: var(--hh-ink-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ww-hint { margin: 6px 0 14px; font-size: 13.5px; line-height: 1.5; color: var(--hh-ink-2); }
+
+  /* free text */
+  .ww-text, .ww-input, .ww-select {
+    width: 100%;
+    font: 400 16px/1.55 var(--hh-sans); color: var(--hh-ink);
+    background: var(--hh-field);
+    border: 1px solid var(--hh-line); border-radius: var(--hh-radius-sm);
+    padding: 12px 14px;
+    transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+  .ww-text { min-height: 104px; resize: none; overflow: hidden; display: block; }
+  .ww-text::placeholder, .ww-input::placeholder { color: #A4ABB8; }
+  .ww-text:focus, .ww-input:focus, .ww-select:focus {
+    outline: none; background: #fff; border-color: var(--hh-gold);
+    box-shadow: 0 0 0 3px var(--hh-gold-soft);
+  }
+  .ww-row { display: flex; gap: 10px; align-items: center; }
+  .ww-by { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .ww-by label { font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--hh-ink-2); }
+  .ww-by .ww-input { width: 130px; padding: 8px 12px; font-size: 15px; }
+
+  /* lists: reasons why, standards */
+  .ww-list { list-style: none; margin: 0 0 12px; padding: 0; }
+  .ww-item { display: flex; align-items: center; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--hh-line); }
+  .ww-item:last-child { border-bottom: 0; }
+  .ww-dot { flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--hh-gold); }
+  .ww-item-text {
+    flex: 1; min-width: 0;
+    font: 400 16px/1.45 var(--hh-sans); color: var(--hh-ink);
+    background: transparent; border: 0; border-radius: 6px; padding: 9px 4px;
+  }
+  .ww-item-text:focus { outline: none; background: var(--hh-field); }
+  .ww-del {
+    flex: 0 0 auto; width: 34px; height: 34px;
+    border: 0; border-radius: 50%; background: transparent;
+    color: var(--hh-ink-3); font: 400 20px/1 var(--hh-sans); cursor: pointer;
+    opacity: 0.55; -webkit-tap-highlight-color: transparent;
+  }
+  .ww-del:hover { opacity: 1; color: var(--hh-red); background: rgba(184, 58, 52, 0.08); }
+  .ww-add { display: flex; gap: 10px; }
+  .ww-add .ww-input { padding: 10px 14px; }
+  .ww-empty { margin: 0 0 12px; font-size: 13.5px; color: var(--hh-ink-3); }
+
+  /* goals */
+  .ww-group { margin-bottom: 14px; }
+  .ww-group-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 6px 0 6px; border-bottom: 1px solid var(--hh-line-2);
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hh-ink-2);
+  }
+  .ww-group-head span { font-weight: 500; letter-spacing: 0.04em; color: var(--hh-ink-3); font-variant-numeric: tabular-nums; }
+  .ww-goal { display: flex; align-items: center; gap: 10px; padding: 4px 0; border-bottom: 1px solid var(--hh-line); }
+  .ww-goal:last-child { border-bottom: 0; }
+  .ww-check { position: relative; flex: 0 0 auto; width: 34px; height: 34px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+  .ww-check input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .ww-check span { width: 20px; height: 20px; border: 1.5px solid var(--hh-navy-500); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; transition: background 0.15s, border-color 0.15s; }
+  .ww-check input:checked + span { background: var(--hh-navy-900); border-color: var(--hh-navy-900); }
+  .ww-check input:checked + span::after { content: ''; width: 9px; height: 5px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: translateY(-1px) rotate(-45deg); }
+  .ww-check input:focus-visible + span { outline: 2px solid var(--hh-gold); outline-offset: 2px; }
+  .ww-goal.done .ww-item-text { color: var(--hh-ink-3); text-decoration: line-through; text-decoration-color: var(--hh-line-2); }
+  .ww-due {
+    flex: 0 0 auto; width: 142px;
+    font: 400 13.5px/1 var(--hh-sans); color: var(--hh-ink-2);
+    background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 8px 6px;
+  }
+  .ww-due:hover { border-color: var(--hh-line); }
+  .ww-due:focus { outline: none; border-color: var(--hh-gold); background: #fff; }
+  .ww-due.overdue { color: var(--hh-red); }
+  .ww-add-goal { display: grid; grid-template-columns: 1fr 150px 150px auto; gap: 10px; }
+  .ww-add-goal .ww-input, .ww-add-goal .ww-select { padding: 10px 12px; font-size: 15px; }
+  @media (max-width: 640px) {
+    .ww-card { padding: 18px 16px 16px; }
+    .ww-add-goal { grid-template-columns: 1fr 1fr; }
+    .ww-add-goal .ww-input:first-child { grid-column: 1 / -1; }
+    .ww-add-goal .hh-btn { grid-column: 1 / -1; }
+    /* the deadline drops under the goal so the goal keeps the full width */
+    .ww-goal { display: grid; grid-template-columns: 34px minmax(0, 1fr) 34px; grid-template-areas: "check text del" ". due ."; column-gap: 8px; }
+    .ww-goal .ww-check { grid-area: check; }
+    .ww-goal .ww-item-text { grid-area: text; }
+    .ww-goal .ww-del { grid-area: del; }
+    .ww-due { grid-area: due; justify-self: start; width: auto; margin: -4px 0 6px; padding: 4px; font-size: 13px; }
+  }
+
+  .ww-foot { margin-top: 22px; text-align: center; font-size: 12px; color: var(--hh-ink-3); }
+  .ww-saved {
+    position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translate(-50%, 8px);
+    padding: 8px 14px; border-radius: 999px;
+    background: var(--hh-navy-900); color: #F4F4F8;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.08em;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s;
+  }
+  .ww-saved.on { opacity: 1; transform: translate(-50%, 0); }
+</style>
+</head>
+<body class="hh">
+<main class="ww">
+
+  <header class="ww-hero">
+    <svg class="ww-rings" viewBox="0 0 360 360" aria-hidden="true">
+      <circle class="faint" cx="180" cy="180" r="176"/>
+      <circle cx="180" cy="180" r="136"/>
+      <circle cx="180" cy="180" r="94"/>
+      <circle class="dot" cx="180" cy="180" r="6"/>
+      <circle class="dot" cx="180" cy="44" r="3.5"/>
+      <circle class="dot" cx="86" cy="180" r="3.5"/>
+      <circle class="dot" cx="180" cy="316" r="3.5"/>
+    </svg>
+    <div class="ww-hero-text">
+      <hr class="hh-rule">
+      <h1 class="hh-wordmark"><b>Winner</b><span>Worksheet</span></h1>
+      <div class="hh-eyebrow">You have to aim higher to hit your mark</div>
+    </div>
+  </header>
+
+  <section class="ww-card" id="identity" aria-labelledby="h-identity">
+    <div class="ww-head"><span class="ww-num">01</span><h2 id="h-identity">Identity</h2></div>
+    <p class="ww-hint">Who you are becoming. Write it in the present tense, as if it is already true.</p>
+    <textarea class="ww-text" data-ww-field="ww:identity" rows="3" placeholder="I am ..." aria-label="Identity"></textarea>
+  </section>
+
+  <section class="ww-card" id="why" aria-labelledby="h-why">
+    <div class="ww-head"><span class="ww-num">02</span><h2 id="h-why">Reasons why</h2><span class="ww-meta" id="whyMeta"></span></div>
+    <p class="ww-hint">Why this matters. The reasons that keep you going when it gets hard.</p>
+    <ul class="ww-list" id="whyList"></ul>
+    <form class="ww-add" id="whyForm" autocomplete="off">
+      <input class="ww-input" type="text" placeholder="Add a reason" aria-label="New reason">
+      <button class="hh-btn" type="submit">Add</button>
+    </form>
+  </section>
+
+  <section class="ww-card" id="vision" aria-labelledby="h-vision">
+    <div class="ww-head"><span class="ww-num">03</span><h2 id="h-vision">Vision</h2></div>
+    <p class="ww-hint">Where you are when it has worked. Describe it as if it has already happened.</p>
+    <div class="ww-by">
+      <label for="visionBy">By</label>
+      <input class="ww-input" id="visionBy" type="text" inputmode="numeric" data-ww-field="ww:visionBy" placeholder="Year">
+    </div>
+    <textarea class="ww-text" data-ww-field="ww:vision" rows="4" placeholder="It is ..." aria-label="Vision"></textarea>
+  </section>
+
+  <section class="ww-card" id="goals" aria-labelledby="h-goals">
+    <div class="ww-head"><span class="ww-num">04</span><h2 id="h-goals">Goals</h2><span class="ww-meta" id="goalsMeta"></span></div>
+    <p class="ww-hint">Concrete and measurable, each with a deadline. Tick one off when it is done.</p>
+    <div id="goalGroups"></div>
+    <form class="ww-add-goal" id="goalForm" autocomplete="off">
+      <input class="ww-input" type="text" name="text" placeholder="Add a goal" aria-label="New goal">
+      <select class="ww-select" name="horizon" aria-label="Horizon">
+        <option value="year">This year</option>
+        <option value="quarter">This quarter</option>
+        <option value="month">This month</option>
+      </select>
+      <input class="ww-input" type="date" name="due" aria-label="Deadline">
+      <button class="hh-btn" type="submit">Add</button>
+    </form>
+  </section>
+
+  <section class="ww-card" id="standards" aria-labelledby="h-standards">
+    <div class="ww-head"><span class="ww-num">05</span><h2 id="h-standards">Standards</h2><span class="ww-meta" id="standardsMeta"></span></div>
+    <p class="ww-hint">Your non-negotiables. What you do every day, whatever happens.</p>
+    <ul class="ww-list" id="standardsList"></ul>
+    <form class="ww-add" id="standardsForm" autocomplete="off">
+      <input class="ww-input" type="text" placeholder="Add a standard" aria-label="New standard">
+      <button class="hh-btn" type="submit">Add</button>
+    </form>
+  </section>
+
+  <p class="ww-foot">Saves as you type, in this browser and to your other devices.</p>
+</main>
+<div class="ww-saved" id="wwSaved" role="status" aria-live="polite">Saved</div>
+
+<script>
+(function () {
+  'use strict';
+  // Everything lives under the ww: prefix in localStorage and syncs as one
+  // cloud row (appKey "winner"). Lists are arrays of { id, ... } so sync.js
+  // merges them item by item across devices.
+  const P = 'ww:';
+  const K = { why: P + 'why', goals: P + 'goals', standards: P + 'standards' };
+  const HORIZONS = [['year', 'This year'], ['quarter', 'This quarter'], ['month', 'This month']];
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  function read(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+  const readList = (k) => { const v = read(k, []); return Array.isArray(v) ? v.filter((x) => x && typeof x === 'object' && x.id) : []; };
+
+  const savedEl = $('#wwSaved');
+  let savedT = null;
+  function write(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return; }
+    savedEl.classList.add('on');
+    clearTimeout(savedT);
+    savedT = setTimeout(() => savedEl.classList.remove('on'), 1200);
+  }
+  const focusedIn = (el) => el && el.contains(document.activeElement);
+
+  // Typing is saved 0.4 s after the last keystroke. Anything still waiting
+  // is saved at once when the page is hidden or left, so a quick reload or
+  // a closed tab never drops the last words.
+  const pending = new Map();
+  function later(key, fn) {
+    const prev = pending.get(key); if (prev) clearTimeout(prev.t);
+    pending.set(key, { fn, t: setTimeout(() => { pending.delete(key); fn(); }, 400) });
+  }
+  function now(key) { const e = pending.get(key); if (e) { clearTimeout(e.t); pending.delete(key); e.fn(); } }
+  function flushPending() { Array.from(pending.keys()).forEach(now); }
+  window.addEventListener('pagehide', flushPending);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPending(); });
+
+  // ---------- free text: identity, vision, its year ----------
+  const fields = Array.from(document.querySelectorAll('[data-ww-field]'));
+  function autosize(el) { if (el.tagName === 'TEXTAREA') { el.style.height = 'auto'; el.style.height = el.scrollHeight + 'px'; } }
+  fields.forEach((el) => {
+    const key = 'f:' + el.dataset.wwField;
+    const flush = () => { if (el.value !== read(el.dataset.wwField, '')) write(el.dataset.wwField, el.value); };
+    el.addEventListener('input', () => { autosize(el); later(key, flush); });
+    el.addEventListener('blur', () => { now(key); flush(); });
+  });
+  function paintFields() {
+    fields.forEach((el) => {
+      if (document.activeElement === el) return;
+      const v = read(el.dataset.wwField, '');
+      if (el.value !== v) el.value = typeof v === 'string' ? v : '';
+      autosize(el);
+    });
+  }
+
+  // ---------- simple lists: reasons why, standards ----------
+  function simpleList(key, listId, formId, metaId, noun) {
+    const host = $('#' + listId), form = $('#' + formId), meta = $('#' + metaId), input = $('input', form);
+    function render(force) {
+      if (!force && focusedIn(host)) return;
+      const items = readList(key);
+      meta.textContent = items.length ? items.length + ' ' + (items.length === 1 ? noun : noun + 's') : '';
+      host.innerHTML = items.map((it) =>
+        '<li class="ww-item" data-id="' + esc(it.id) + '"><span class="ww-dot" aria-hidden="true"></span>'
+        + '<input class="ww-item-text" type="text" value="' + esc(it.text) + '" aria-label="' + noun + '">'
+        + '<button class="ww-del" type="button" aria-label="Remove">&times;</button></li>').join('');
+    }
+    function update(id, text) {
+      const items = readList(key), it = items.find((x) => x.id === id);
+      if (it && it.text !== text) { it.text = text; write(key, items); }
+    }
+    host.addEventListener('input', (e) => {
+      const li = e.target.closest('.ww-item'); if (!li) return;
+      const id = li.dataset.id, input = e.target;
+      later(key + ':' + id, () => update(id, input.value));
+    });
+    host.addEventListener('focusout', (e) => {
+      const li = e.target.closest('.ww-item'); if (!li || !e.target.classList.contains('ww-item-text')) return;
+      now(key + ':' + li.dataset.id);
+      update(li.dataset.id, e.target.value);
+    });
+    host.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('ww-item-text')) e.target.blur(); });
+    host.addEventListener('click', (e) => {
+      const b = e.target.closest('.ww-del'); if (!b) return;
+      const id = b.closest('.ww-item').dataset.id;
+      write(key, readList(key).filter((x) => x.id !== id));
+      render(true);
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = input.value.trim(); if (!text) return;
+      const items = readList(key); items.push({ id: uid(), text });
+      write(key, items);
+      input.value = '';
+      render(true);
+      input.focus();
+    });
+    return render;
+  }
+  const renderWhy = simpleList(K.why, 'whyList', 'whyForm', 'whyMeta', 'reason');
+  const renderStandards = simpleList(K.standards, 'standardsList', 'standardsForm', 'standardsMeta', 'standard');
+
+  // ---------- goals ----------
+  const goalHost = $('#goalGroups'), goalForm = $('#goalForm'), goalsMeta = $('#goalsMeta');
+  const todayIso = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  function renderGoals(force) {
+    if (!force && focusedIn(goalHost)) return;
+    const goals = readList(K.goals), today = todayIso();
+    const done = goals.filter((g) => g.done).length;
+    goalsMeta.textContent = goals.length ? done + ' / ' + goals.length + ' done' : '';
+    goalHost.innerHTML = HORIZONS.map(([h, label]) => {
+      const list = goals.filter((g) => (g.horizon || 'year') === h);
+      if (!list.length) return '';
+      list.sort((a, b) => (a.done - b.done) || ((a.due || '9999') < (b.due || '9999') ? -1 : (a.due || '9999') > (b.due || '9999') ? 1 : 0));
+      const d = list.filter((g) => g.done).length;
+      return '<div class="ww-group"><div class="ww-group-head">' + label + '<span>' + d + ' / ' + list.length + '</span></div><ul class="ww-list">'
+        + list.map((g) =>
+          '<li class="ww-goal' + (g.done ? ' done' : '') + '" data-id="' + esc(g.id) + '">'
+          + '<label class="ww-check"><input type="checkbox"' + (g.done ? ' checked' : '') + ' aria-label="Done"><span></span></label>'
+          + '<input class="ww-item-text" type="text" value="' + esc(g.text) + '" aria-label="Goal">'
+          + '<input class="ww-due' + (!g.done && g.due && g.due < today ? ' overdue' : '') + '" type="date" value="' + esc(g.due || '') + '" aria-label="Deadline">'
+          + '<button class="ww-del" type="button" aria-label="Remove">&times;</button></li>').join('')
+        + '</ul></div>';
+    }).join('') || '<p class="ww-empty">No goals yet.</p>';
+  }
+  function patchGoal(id, fields, rerender) {
+    const goals = readList(K.goals), g = goals.find((x) => x.id === id);
+    if (!g) return;
+    let changed = false;
+    Object.keys(fields).forEach((k) => { if (g[k] !== fields[k]) { g[k] = fields[k]; changed = true; } });
+    if (changed) write(K.goals, goals);
+    if (rerender) renderGoals(true);
+  }
+  goalHost.addEventListener('input', (e) => {
+    const li = e.target.closest('.ww-goal'); if (!li || !e.target.classList.contains('ww-item-text')) return;
+    const id = li.dataset.id, input = e.target;
+    later('g:' + id, () => patchGoal(id, { text: input.value }));
+  });
+  goalHost.addEventListener('focusout', (e) => {
+    const li = e.target.closest('.ww-goal'); if (!li || !e.target.classList.contains('ww-item-text')) return;
+    now('g:' + li.dataset.id);
+    patchGoal(li.dataset.id, { text: e.target.value });
+  });
+  goalHost.addEventListener('change', (e) => {
+    const li = e.target.closest('.ww-goal'); if (!li) return;
+    if (e.target.type === 'checkbox') patchGoal(li.dataset.id, { done: e.target.checked }, true);
+    else if (e.target.classList.contains('ww-due')) patchGoal(li.dataset.id, { due: e.target.value }, true);
+  });
+  goalHost.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.classList.contains('ww-item-text')) e.target.blur(); });
+  goalHost.addEventListener('click', (e) => {
+    const b = e.target.closest('.ww-del'); if (!b) return;
+    const id = b.closest('.ww-goal').dataset.id;
+    write(K.goals, readList(K.goals).filter((x) => x.id !== id));
+    renderGoals(true);
+  });
+  goalForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const text = goalForm.text.value.trim(); if (!text) return;
+    const goals = readList(K.goals);
+    goals.push({ id: uid(), text, horizon: goalForm.horizon.value, due: goalForm.due.value || '', done: false });
+    write(K.goals, goals);
+    goalForm.text.value = ''; goalForm.due.value = '';
+    renderGoals(true);
+    goalForm.text.focus();
+  });
+
+  function renderAll(force) { paintFields(); renderWhy(force); renderGoals(force); renderStandards(force); }
+  renderAll(true);
+  window.addEventListener('resize', () => fields.forEach(autosize));
+
+  // Cloud sync: one row for the whole worksheet. Remote changes wait while
+  // a field has focus, so typing is never overwritten mid-word.
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof initCloudSync !== 'function') return;
+    initCloudSync({
+      appKey: 'winner',
+      syncedPrefixes: [P],
+      deferApplyWhileEditing: true,
+      onApplied: function () { renderAll(false); }
+    });
+  });
+})();
+</script>
+</body>
+</html>

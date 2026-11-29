@@ -14,6 +14,7 @@ Open any `.html` file directly in your browser — no build step, no install.
 
 | File | What it is |
 |---|---|
+| [winner.html](winner.html) | Winner Worksheet: identity, reasons why, vision, goals, standards |
 | [index.html](index.html) | Goals tracker (Day Ring, Goal Ticker, To Do list) — the home page |
 | [health.html](health.html) | Supplement / daily stack tracker |
 | [finance.html](finance.html) | Finances |

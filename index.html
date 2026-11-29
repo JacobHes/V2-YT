@@ -131,6 +131,7 @@ body::after {
 /* ===== Areas: the hub in four life areas, two by two ===== */
 .areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 18px; }
 .area { min-width: 0; }
+.area-full { grid-column: 1 / -1; }
 .area .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .area-title {
   margin: 0 0 12px;
@@ -224,12 +225,29 @@ body::after {
   <!-- The hub in four life areas, two by two. -->
   <div class="areas">
 
+    <section class="area area-full" aria-labelledby="area-vision">
+      <h2 class="area-title" id="area-vision">Vision</h2>
+      <div class="bento">
+        <a class="tile wide" href="winner.html">
+          <div class="tile-top">
+            <span class="tile-num">·01</span>
+          </div>
+          <div class="tile-spacer"></div>
+          <h2 class="tile-title">Winner Worksheet</h2>
+          <div class="tile-foot">
+            <span class="tile-sub">Identity, reasons why, vision, goals</span>
+            <span class="tile-arrow">→</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
     <section class="area" aria-labelledby="area-business">
       <h2 class="area-title" id="area-business">Business</h2>
       <div class="bento">
         <a class="tile wide" href="business.html">
           <div class="tile-top">
-            <span class="tile-num">·01</span>
+            <span class="tile-num">·02</span>
           </div>
           <div class="tile-spacer"></div>
           <h2 class="tile-title">Byznys</h2>
@@ -246,7 +264,7 @@ body::after {
       <div class="bento">
         <a class="tile wide" href="finance.html">
           <div class="tile-top">
-            <span class="tile-num">·02</span>
+            <span class="tile-num">·03</span>
           </div>
           <div class="tile-spacer"></div>
           <h2 class="tile-title">Finance</h2>
@@ -263,7 +281,7 @@ body::after {
       <div class="bento">
         <a class="tile" href="gym.html">
           <div class="tile-top">
-            <span class="tile-num">·03</span>
+            <span class="tile-num">·04</span>
           </div>
           <div class="tile-spacer"></div>
           <h2 class="tile-title">Fitness</h2>
@@ -274,7 +292,7 @@ body::after {
         </a>
         <a class="tile" href="health.html">
           <div class="tile-top">
-            <span class="tile-num">·04</span>
+            <span class="tile-num">·05</span>
           </div>
           <div class="tile-spacer"></div>
           <h2 class="tile-title">Supplements</h2>
@@ -291,7 +309,7 @@ body::after {
       <div class="bento">
         <a class="tile" href="daily.html">
           <div class="tile-top">
-            <span class="tile-num">·05</span>
+            <span class="tile-num">·06</span>
           </div>
           <div class="tile-spacer"></div>
           <h2 class="tile-title">Daily Tracker</h2>
@@ -302,7 +320,7 @@ body::after {
         </a>
         <a class="tile" href="track.html">
           <div class="tile-top">
-            <span class="tile-num">·06</span>
+            <span class="tile-num">·07</span>
           </div>
           <div class="tile-spacer"></div>
           <h2 class="tile-title">Timer</h2>
@@ -319,7 +337,7 @@ body::after {
   <div class="bento bento-extra">
     <a class="tile" href="guide.html">
       <div class="tile-top">
-        <span class="tile-num">·07</span>
+        <span class="tile-num">·08</span>
       </div>
       <div class="tile-spacer"></div>
       <h2 class="tile-title">How this works</h2>
