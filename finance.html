@@ -2602,8 +2602,8 @@ input[type="date"]::-webkit-calendar-picker-indicator {
       .sort((a, b) => (RANK[subKindOf(a.it)] - RANK[subKindOf(b.it)]) || (monthlyEquivalent(b.it) - monthlyEquivalent(a.it)));
     if (subsSplitEl) {
       subsSplitEl.innerHTML =
-        '<div class="subs-split-cell"><div class="subs-split-label">Business</div><div class="subs-split-val">' + fmtMoney(kTot.business) + '</div><div class="subs-split-sub">per month</div></div>'
-        + '<div class="subs-split-cell"><div class="subs-split-label">Personal</div><div class="subs-split-val">' + fmtMoney(personalTot) + '</div>'
+        '<div class="subs-split-cell is-business"><div class="subs-split-label">Business</div><div class="subs-split-val">' + fmtMoney(kTot.business) + '</div><div class="subs-split-sub">per month</div></div>'
+        + '<div class="subs-split-cell is-personal"><div class="subs-split-label">Personal</div><div class="subs-split-val">' + fmtMoney(personalTot) + '</div>'
         + '<div class="subs-split-sub">' + (hasHome ? 'per month, housing ' + fmtMoney(kTot.home) : 'per month') + '</div></div>';
     }
     // Business and Personal sit in two columns side by side (stacked on a phone).
@@ -2611,7 +2611,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     ['business', 'personal'].forEach(g => {
       if (!items.some(s => (subKindOf(s) === 'business') === (g === 'business'))) return;
       const c = document.createElement('div');
-      c.className = 'subs-col';
+      c.className = 'subs-col is-' + g;
       subsList.appendChild(c);
       cols[g] = c;
     });

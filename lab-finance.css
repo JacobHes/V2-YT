@@ -601,6 +601,14 @@ body.lab .subs-sub-head span:last-child { letter-spacing: 0.02em; text-transform
 /* Business and Personal as two columns; one column below 760 px. */
 body.lab #subsList.subs-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; align-items: start; }
 body.lab .subs-col { min-width: 0; }
+/* Each column has its own colour: Business in the brand gold, Personal in ink. */
+body.lab .subs-col { padding: 0 12px 6px; border-radius: var(--lab-radius-sm); border-top: 3px solid transparent; }
+body.lab .subs-col.is-business { background: rgba(225, 184, 57, 0.09); border-top-color: var(--hh-gold, #E1B839); }
+body.lab .subs-col.is-personal { background: rgba(18, 19, 22, 0.035); border-top-color: var(--hh-dark-900, #121316); }
+body.lab .subs-col .subs-group-head:first-child { margin-top: 12px; }
+body.lab .subs-split-cell.is-business { border-top: 3px solid var(--hh-gold, #E1B839); }
+body.lab .subs-split-cell.is-personal { border-top: 3px solid var(--hh-dark-900, #121316); }
+@media (max-width: 760px) { body.lab #subsList.subs-cols { row-gap: 14px; } }
 @media (max-width: 760px) {
   body.lab #subsList.subs-cols { grid-template-columns: minmax(0, 1fr); }
 }
