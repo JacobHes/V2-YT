@@ -598,6 +598,13 @@ body.lab .subs-sub-head {
 }
 body.lab .subs-sub-head span:last-child { letter-spacing: 0.02em; text-transform: none; font-variant-numeric: tabular-nums; }
 
+/* Business and Personal as two columns; one column below 760 px. */
+body.lab #subsList.subs-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 22px; align-items: start; }
+body.lab .subs-col { min-width: 0; }
+@media (max-width: 760px) {
+  body.lab #subsList.subs-cols { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* Rows: hairline separated; the row box is the page's inline style. The
  * row reaches 12px into the card's padding so an urgent row's tint has
  * room, and its text still lines up with the group heads. */

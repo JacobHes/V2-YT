@@ -2606,23 +2606,34 @@ input[type="date"]::-webkit-calendar-picker-indicator {
         + '<div class="subs-split-cell"><div class="subs-split-label">Personal</div><div class="subs-split-val">' + fmtMoney(personalTot) + '</div>'
         + '<div class="subs-split-sub">' + (hasHome ? 'per month, housing ' + fmtMoney(kTot.home) : 'per month') + '</div></div>';
     }
+    // Business and Personal sit in two columns side by side (stacked on a phone).
+    const cols = {};
+    ['business', 'personal'].forEach(g => {
+      if (!items.some(s => (subKindOf(s) === 'business') === (g === 'business'))) return;
+      const c = document.createElement('div');
+      c.className = 'subs-col';
+      subsList.appendChild(c);
+      cols[g] = c;
+    });
+    subsList.classList.add('subs-cols');
     let lastGroup = null, lastKind = null;
     order.forEach(({ it, idx }) => {
       const kind = subKindOf(it);
       const group = kind === 'business' ? 'business' : 'personal';
+      const col = cols[group];
       if (group !== lastGroup) {
         lastGroup = group;
         const gh = document.createElement('div');
         gh.className = 'subs-group-head';
         gh.innerHTML = '<span class="subs-group-name">' + (group === 'business' ? 'Business' : 'Personal') + '</span>'
           + '<span class="subs-group-sum">' + fmtMoney(group === 'business' ? kTot.business : personalTot) + ' / mo</span>';
-        subsList.appendChild(gh);
+        col.appendChild(gh);
       }
       if (group === 'personal' && hasHome && kind !== lastKind) {
         const sh = document.createElement('div');
         sh.className = 'subs-sub-head';
         sh.innerHTML = '<span>' + (kind === 'home' ? 'Housing' : 'Other') + '</span><span>' + fmtMoney(kTot[kind]) + ' / mo</span>';
-        subsList.appendChild(sh);
+        col.appendChild(sh);
       }
       lastKind = kind;
       const m = monthlyEquivalent(it);
@@ -2699,7 +2710,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
       actions.appendChild(editBtn);
       actions.appendChild(del);
       row.appendChild(left); row.appendChild(cost); row.appendChild(actions);
-      subsList.appendChild(row);
+      col.appendChild(row);
     });
     // Wire row-level auto-deduct toggle buttons
     subsList.querySelectorAll('[data-sub-toggle]').forEach(b => {
