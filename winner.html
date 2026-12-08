@@ -724,10 +724,26 @@
   const wordHtml = (id, text) => '<figure class="ww-tile ww-word" data-id="' + esc(id) + '">'
     + '<textarea class="ww-word-text" rows="1" placeholder="Your words" aria-label="Words on the board">' + esc(text) + '</textarea>'
     + '<button class="ww-del ww-tile-del" type="button" aria-label="Remove">&times;</button></figure>';
+  // A photo is shown through a short blob: URL made once per page load, so
+  // redrawing the board never re-parses megabytes of image data.
+  const urls = new Map();       // photo id -> object URL
+  function photoUrl(id, rec) {
+    let u = urls.get(id);
+    if (!u) {
+      try {
+        const type = rec.src.slice(5, rec.src.indexOf(';')), bin = atob(rec.src.slice(rec.src.indexOf(',') + 1));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        u = URL.createObjectURL(new Blob([bytes], { type: type || 'image/jpeg' }));
+      } catch (e) { u = rec.src; }
+      urls.set(id, u);
+    }
+    return u;
+  }
   function photoHtml(it) {
     const rec = mem.get(it.img), ratio = it.w > 0 && it.h > 0 ? ' style="aspect-ratio:' + Number(it.w) + ' / ' + Number(it.h) + '"' : '';
     return '<figure class="ww-tile ww-photo' + (rec ? '' : ' loading') + '" data-id="' + esc(it.id) + '" data-img="' + esc(it.img || '') + '"' + ratio + '>'
-      + '<img alt=""' + (rec ? ' src="' + esc(rec.src) + '"' : '') + '>'
+      + '<img alt=""' + (rec ? ' src="' + esc(photoUrl(it.img, rec)) + '"' : '') + '>'
       + '<button class="ww-del ww-tile-del" type="button" aria-label="Remove">&times;</button></figure>';
   }
   function renderBoard(force) {
@@ -741,7 +757,7 @@
       const id = fig.dataset.img; if (!id) return;
       getImg(id).then((rec) => {
         if (!rec) return;
-        grid.querySelectorAll('.ww-photo[data-img="' + sel(id) + '"]').forEach((f) => { f.classList.remove('loading'); $('img', f).src = rec.src; });
+        grid.querySelectorAll('.ww-photo[data-img="' + sel(id) + '"]').forEach((f) => { f.classList.remove('loading'); $('img', f).src = photoUrl(id, rec); });
       });
     });
   }
@@ -757,6 +773,7 @@
     renderBoard(true);
     if (it.kind !== 'word' && it.img) {
       mem.delete(it.img); cacheDrop(it.img);
+      const u = urls.get(it.img); if (u && u.indexOf('blob:') === 0) URL.revokeObjectURL(u); urls.delete(it.img);
       const q = pendingIds();
       if (q.indexOf(it.img) !== -1) setPending(q.filter((x) => x !== it.img));
       else if (remoteOn()) fetch(imgUrl(it.img), { method: 'DELETE', headers: sbHead() }).catch(() => {});
