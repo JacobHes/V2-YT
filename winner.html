@@ -678,7 +678,7 @@
   // Photos added while offline wait here (this device only) until they upload.
   const pendingIds = () => { const v = read(PENDING, []); return Array.isArray(v) ? v : []; };
   function setPending(ids) { try { localStorage.setItem(PENDING, JSON.stringify(ids)); } catch (e) {} }
-  const onBoard = (imgId) => readList(BOARD).some((x) => x.img === imgId);
+  const onBoard = (imgId) => readList(BOARD).some((x) => x.img === imgId || x.full === imgId);
   async function flushUploads() {
     if (!remoteOn()) return;
     for (const id of pendingIds()) {
@@ -702,25 +702,51 @@
     fetching.set(id, p);
     return p;
   }
-  // Shrink to 1280 px on the long side as a JPEG, under ~260 KB.
-  function shrink(file) {
+  // Every photo keeps as much quality as one database row holds. The board
+  // shows a light copy (1600 px at most), so a phone never holds many
+  // full-size photos at once; the full-size view loads the best version once
+  // and keeps it on the device. The original goes in untouched when it fits;
+  // a bigger one is redrawn as a JPEG (up to 4096 px) just under the limit.
+  // A row stays under ~3 MB: bigger writes run into the database's time
+  // limit, and the free plan holds 500 MB in all.
+  const TILE_EDGE = 1600, FULL_EDGE = 4096, ROW_MAX = 3000000, KEEP = /^image\/(jpeg|png|webp|gif)$/;
+  const readURL = (blob) => new Promise((resolve, reject) => {
+    const fr = new FileReader(); fr.onload = () => resolve(String(fr.result)); fr.onerror = () => reject(fr.error); fr.readAsDataURL(blob);
+  });
+  function loadImage(file) {
     return new Promise((resolve, reject) => {
       const url = URL.createObjectURL(file), im = new Image();
-      im.onload = () => {
-        const k = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight));
-        const w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
-        const c = document.createElement('canvas'); c.width = w; c.height = h;
-        const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
-        URL.revokeObjectURL(url);
-        let q = 0.82, src = c.toDataURL('image/jpeg', q);
-        while (src.length > 360000 && q > 0.5) { q -= 0.08; src = c.toDataURL('image/jpeg', q); }
-        resolve({ src, w, h });
-      };
+      im.onload = () => { URL.revokeObjectURL(url); resolve(im); };
       im.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
       im.src = url;
     });
   }
-
+  // Draw the photo as a JPEG of at most `max` characters: the long side starts
+  // at `edge` and comes down to `floor` before the quality is lowered.
+  function jpeg(c, im, edge, floor, max) {
+    const long = Math.max(im.naturalWidth, im.naturalHeight);
+    let e = Math.min(edge, long), q = 0.92, out = null;
+    for (let tries = 0; tries < 16; tries++) {
+      const k = e / long, w = Math.max(1, Math.round(im.naturalWidth * k)), h = Math.max(1, Math.round(im.naturalHeight * k));
+      c.width = w; c.height = h;
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h);
+      out = { src: c.toDataURL('image/jpeg', q), w, h };
+      if (out.src.length > 100 && out.src.length <= max) break;   // "data:," means the canvas was too big for this device
+      if (e > floor) e = Math.max(floor, Math.round(e * 0.85));
+      else if (q > 0.8) q = Math.round((q - 0.04) * 100) / 100;
+      else e = Math.round(e * 0.85);
+    }
+    return out;
+  }
+  async function prepare(file) {
+    const im = await loadImage(file), W = im.naturalWidth, H = im.naturalHeight, long = Math.max(W, H);
+    const keep = KEEP.test(file.type) && long <= 6000 && Math.ceil(file.size / 3) * 4 + 40 <= ROW_MAX;
+    const c = document.createElement('canvas');
+    try {
+      if (long <= TILE_EDGE) return { tile: keep ? { src: await readURL(file), w: W, h: H } : jpeg(c, im, TILE_EDGE, TILE_EDGE, ROW_MAX) };
+      return { tile: jpeg(c, im, TILE_EDGE, 1200, 700000), full: keep ? { src: await readURL(file), w: W, h: H } : jpeg(c, im, FULL_EDGE, 2880, ROW_MAX) };
+    } finally { c.width = 0; c.height = 0; }
+  }
   const wordHtml = (id, text) => '<figure class="ww-tile ww-word" data-id="' + esc(id) + '">'
     + '<textarea class="ww-word-text" rows="1" placeholder="Your words" aria-label="Words on the board">' + esc(text) + '</textarea>'
     + '<button class="ww-del ww-tile-del" type="button" aria-label="Remove">&times;</button></figure>';
@@ -771,13 +797,15 @@
     if (!it) { renderBoard(true); return; }
     write(BOARD, items.filter((x) => x.id !== id));
     renderBoard(true);
-    if (it.kind !== 'word' && it.img) {
-      mem.delete(it.img); cacheDrop(it.img);
-      const u = urls.get(it.img); if (u && u.indexOf('blob:') === 0) URL.revokeObjectURL(u); urls.delete(it.img);
+    if (it.kind === 'word') return;
+    [it.img, it.full].forEach((pid) => {   // the board copy and, when there is one, the full-size version
+      if (!pid) return;
+      mem.delete(pid); cacheDrop(pid);
+      const u = urls.get(pid); if (u && u.indexOf('blob:') === 0) URL.revokeObjectURL(u); urls.delete(pid);
       const q = pendingIds();
-      if (q.indexOf(it.img) !== -1) setPending(q.filter((x) => x !== it.img));
-      else if (remoteOn()) fetch(imgUrl(it.img), { method: 'DELETE', headers: sbHead() }).catch(() => {});
-    }
+      if (q.indexOf(pid) !== -1) setPending(q.filter((x) => x !== pid));
+      else if (remoteOn()) fetch(imgUrl(pid), { method: 'DELETE', headers: sbHead() }).catch(() => {});
+    });
   }
   async function addPhotos(files) {
     const list = Array.from(files || []).filter((f) => f && /^image\//.test(f.type));
@@ -785,14 +813,14 @@
     note('Adding ' + list.length + (list.length === 1 ? ' photo' : ' photos') + ' ...');
     let failed = 0;
     for (const f of list) {
-      let rec;
-      try { rec = await shrink(f); } catch (e) { failed++; continue; }
-      const imgId = uid();
-      mem.set(imgId, rec);
-      await cachePut(imgId, rec);
-      setPending(pendingIds().concat([imgId]));
+      let p;
+      try { p = await prepare(f); } catch (e) { failed++; continue; }
+      const tile = { id: uid(), kind: 'photo', img: uid(), w: p.tile.w, h: p.tile.h };
+      mem.set(tile.img, p.tile); await cachePut(tile.img, p.tile);
+      if (p.full) { tile.full = uid(); mem.set(tile.full, p.full); await cachePut(tile.full, p.full); }
+      setPending(pendingIds().concat(p.full ? [tile.img, tile.full] : [tile.img]));
       const items = readList(BOARD);
-      items.push({ id: uid(), kind: 'photo', img: imgId, w: rec.w, h: rec.h });
+      items.push(tile);
       write(BOARD, items);
       renderBoard(true);
     }
@@ -855,7 +883,15 @@
   // Remove from board lives here too, the only way to remove a photo on a phone.
   const box = $('#lightbox'), boxImg = $('img', box), boxDel = $('#boxRemove');
   let boxTile = '';
-  function openBox(src, id) { boxImg.src = src; boxTile = id || ''; boxDel.hidden = !boxTile; box.hidden = false; }
+  function openBox(src, id) {
+    boxImg.src = src; boxTile = id || ''; boxDel.hidden = !boxTile; box.hidden = false;
+    const it = boxTile ? readList(BOARD).find((x) => x.id === boxTile) : null;
+    if (!it || !it.full) return;
+    // Swap in the full-size version once it is here (same shape, so nothing jumps).
+    const show = (u) => { if (boxTile === id && !box.hidden) boxImg.src = u; };
+    if (urls.has(it.full)) { show(urls.get(it.full)); return; }
+    getImg(it.full).then((rec) => { if (rec) { show(photoUrl(it.full, rec)); mem.delete(it.full); } });
+  }
   function closeBox() { box.hidden = true; boxImg.removeAttribute('src'); boxTile = ''; }
   box.addEventListener('click', (e) => {
     const id = e.target.closest('#boxRemove') ? boxTile : '';
