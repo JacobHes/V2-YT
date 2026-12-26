@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/api/config"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121316">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="History">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="hh-touch-icon.png">
+<link rel="icon" href="hh-icon.svg" type="image/svg+xml">
+<title>History</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sync.js" defer></script>
+<script src="topbar.js" defer></script>
+<script src="track-core.js"></script>
+<link rel="stylesheet" href="hh-theme.css">
+<style>
+  body.hh { padding: 20px 16px 96px; }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 0 18px; }
+  .head h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.01em; color: var(--hh-ink); }
+  .head .sub { font-size: 13px; color: var(--hh-ink-3); }
+  .label { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hh-ink-3); margin: 0 0 10px; }
+
+  /* 30-day grid */
+  .grid { background: var(--hh-card); border: 1px solid var(--hh-line); border-radius: 14px; padding: 14px 14px 12px; margin: 0 0 26px; }
+  .g-row { margin: 0 0 12px; }
+  .g-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 0 6px; }
+  .g-name { font-size: 14px; font-weight: 600; color: var(--hh-ink); }
+  .g-count { font-size: 13px; font-weight: 700; color: var(--hh-ink-2); font-variant-numeric: tabular-nums; }
+  .dots { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 2px; }
+  .dots i { display: block; aspect-ratio: 1; border-radius: 50%; background: var(--hh-line); }
+  .dots i.on { background: var(--hh-gold); }
+  .dots.score i { border-radius: 3px; }
+  .g-axis { display: flex; justify-content: space-between; font-size: 11px; color: var(--hh-ink-3); margin: 2px 0 10px; }
+  .g-line { font-size: 13px; color: var(--hh-ink-2); margin: 0; border-top: 1px solid var(--hh-line); padding-top: 10px; }
+  .g-line b { color: var(--hh-ink); }
+
+  /* day list */
+  .days { display: grid; gap: 8px; margin: 0 0 26px; }
+  .day { background: var(--hh-card); border: 1px solid var(--hh-line); border-radius: 14px; overflow: hidden; }
+  .day.open { border-color: var(--hh-line-2); }
+  .day-head { display: block; width: 100%; padding: 12px 16px; background: transparent; border: 0; text-align: left;
+    font: inherit; color: var(--hh-ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .d-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .d-date { font-size: 15px; font-weight: 700; }
+  .d-date small { font-size: 12px; font-weight: 600; color: var(--hh-ink-3); margin-left: 6px; }
+  .d-score { font-size: 14px; font-weight: 700; color: var(--hh-ink-2); font-variant-numeric: tabular-nums; }
+  .d-score.full { color: var(--hh-gold-ink); }
+  .d-meta { font-size: 13px; color: var(--hh-ink-2); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-meta.empty { color: var(--hh-ink-3); }
+  .d-con { font-size: 12.5px; color: var(--hh-ink-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .d-con:empty { display: none; }
+
+  /* inline editor */
+  .ed { border-top: 1px solid var(--hh-line); padding: 12px 16px 16px; }
+  .ed[hidden] { display: none; }
+  .ed-habits { display: grid; gap: 6px; margin: 0 0 14px; }
+  .habit { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 12px;
+    background: var(--hh-field); border: 1px solid var(--hh-line); border-radius: 12px; text-align: left;
+    font: inherit; color: var(--hh-ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .habit .name { flex: 1; min-width: 0; font-size: 15px; font-weight: 600; }
+  .habit .min { font-size: 13px; color: var(--hh-ink-3); }
+  .habit .tick { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--hh-line-2);
+    display: grid; place-items: center; color: transparent; font-size: 14px; font-weight: 900; }
+  .habit.done { border-color: var(--hh-gold); }
+  .habit.done .tick { background: var(--hh-gold); border-color: var(--hh-gold); color: var(--hh-gold-ink); }
+  .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; }
+  .f { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .f.wide { grid-column: 1 / -1; }
+  .f span { font-size: 12px; font-weight: 600; color: var(--hh-ink-3); }
+  .f span em { font-style: normal; color: var(--hh-ink-2); margin-left: 4px; }
+  .f input { width: 100%; min-width: 0; height: 46px; border-radius: 12px; border: 1px solid var(--hh-line-2); background: var(--hh-field);
+    font: inherit; font-size: 16px; color: var(--hh-ink); padding: 0 12px; box-sizing: border-box; }
+  .f input:focus { outline: 2px solid var(--hh-gold); outline-offset: 0; border-color: var(--hh-gold); }
+  .saved { font-size: 12px; color: var(--hh-ink-3); margin: 10px 0 0; min-height: 1em; }
+
+  .links { display: flex; gap: 8px; flex-wrap: wrap; }
+  .links a { flex: 1; text-align: center; padding: 12px 8px; border: 1px solid var(--hh-line-2); border-radius: 12px; font-size: 13.5px; font-weight: 600; color: var(--hh-ink-2); text-decoration: none; }
+</style>
+</head>
+<body class="hh">
+<div class="wrap">
+
+  <div class="head"><h1>History</h1><span class="sub">Last 30 days</span></div>
+
+  <div class="label">Habits</div>
+  <section class="grid" id="grid" aria-label="Habits over the last 30 days"></section>
+
+  <div class="label">Days</div>
+  <div class="days" id="days"></div>
+
+  <div class="links">
+    <a href="today.html">Today</a>
+    <a href="daily.html">Full log (old)</a>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const T = window.TrackCore;
+  const N = 30;
+
+  // The same five habits, order and rule as today.html:
+  // plan is a tick, the other four count as done at 10 minutes or more.
+  const GOAL = 10;
+  const HABITS = [
+    { key: 'plan',     name: 'Plan the day',     timed: false },
+    { key: 'deep',     name: 'Deep work',        timed: true  },
+    { key: 'study',    name: 'Study',            timed: true  },
+    { key: 'meditate', name: 'Meditate',         timed: true  },
+    { key: 'workout',  name: 'Workout + macros', timed: true  }
+  ];
+  // The four check-in fields today.html writes, stored as strings.
+  const FIELDS = [
+    { f: 'execution',          label: 'Execution', unit: '%',  type: 'number', mode: 'numeric', ph: '0 to 100' },
+    { f: 'weight',             label: 'Weight',    unit: 'kg', type: 'number', mode: 'decimal', ph: 'kg' },
+    { f: 'cash',               label: 'Cash',      unit: '',   type: 'number', mode: 'decimal', ph: 'CZK' },
+    { f: 'constraintPersonal', label: 'What held you back', unit: '', type: 'text', mode: '', ph: 'One line is enough', wide: true }
+  ];
+
+  // ---------- storage: identical helpers to today.html ----------
+  function getDay(key) { return T.loadJSON('daily:' + key, {}) || {}; }
+  function isFilled(obj) { return Object.keys(obj).some(function (k) { const v = obj[k]; return v !== '' && v !== false && v != null; }); }
+  function setDay(key, obj) { if (isFilled(obj)) T.saveJSON('daily:' + key, obj); else localStorage.removeItem('daily:' + key); }
+  function done(h, d30) { return h.timed ? (Number(d30[h.key]) || 0) >= GOAL : !!d30[h.key]; }
+  // Every write re-reads the record at save time and changes one field only.
+  function setHabit(key, hk, value) {
+    const day = getDay(key);
+    day.d30 = day.d30 || {};
+    if (value === null || value === '' || value === false || value === 0) delete day.d30[hk]; else day.d30[hk] = value;
+    if (!Object.keys(day.d30).length) delete day.d30;
+    setDay(key, day);
+  }
+  function saveField(key, f, v) {
+    const day = getDay(key);
+    if (v === '' || v == null) delete day[f]; else day[f] = String(v);
+    setDay(key, day);
+  }
+
+  // ---------- helpers ----------
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function lastKeys() { const t = T.todayKey(), out = []; for (let i = N - 1; i >= 0; i--) out.push(T.shiftKey(t, -i)); return out; } // oldest first
+  function scoreOf(rec) { const d30 = rec.d30 || {}; return HABITS.filter(function (h) { return done(h, d30); }).length; }
+  function focusSec(key) { return T.totalsFor([key]).total; }
+  function has(v) { return v !== undefined && v !== null && String(v).trim() !== ''; }
+  function fmtCZK(v) { const n = Number(v); if (!isFinite(n)) return 'CZK ' + v; return 'CZK ' + Math.round(n).toLocaleString('en-US'); }
+  function fmtDate(key) {
+    const [y, m, d] = key.split('-').map(Number);
+    return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+  function relDay(key) { const t = T.todayKey(); return key === t ? 'Today' : (key === T.shiftKey(t, -1) ? 'Yesterday' : ''); }
+
+  // ---------- grid ----------
+  function renderGrid(keys) {
+    const recs = keys.map(getDay);
+    const box = document.getElementById('grid'); box.innerHTML = '';
+    HABITS.forEach(function (h) {
+      let n = 0;
+      const dots = el('div', 'dots');
+      recs.forEach(function (r, i) {
+        const ok = done(h, r.d30 || {}); if (ok) n++;
+        const dot = el('i', ok ? 'on' : null); dot.title = fmtDate(keys[i]); dots.append(dot);
+      });
+      const row = el('div', 'g-row'); row.setAttribute('aria-label', h.name + ', ' + n + ' of ' + N + ' days');
+      const top = el('div', 'g-top'); top.append(el('span', 'g-name', h.name), el('span', 'g-count', n + '/' + N));
+      row.append(top, dots); box.append(row);
+    });
+    // Score row: each day shaded by how many of the five it hit.
+    let logged = 0, total = 0, full = 0;
+    const sdots = el('div', 'dots score');
+    recs.forEach(function (r, i) {
+      const s = scoreOf(r); total += s; if (s === 5) full++;
+      if (isFilled(r)) logged++;
+      const dot = el('i', s === 5 ? 'on' : null); dot.title = fmtDate(keys[i]) + ', ' + s + '/5';
+      if (s > 0 && s < 5) dot.style.background = 'rgba(225, 184, 57, ' + (0.15 + s * 0.17).toFixed(2) + ')';
+      sdots.append(dot);
+    });
+    const srow = el('div', 'g-row'); const stop = el('div', 'g-top');
+    stop.append(el('span', 'g-name', 'Day score'), el('span', 'g-count', (total / N).toFixed(1) + '/5 avg'));
+    srow.append(stop, sdots); box.append(srow);
+    const axis = el('div', 'g-axis'); axis.append(el('span', null, fmtDate(keys[0])), el('span', null, 'Today')); box.append(axis);
+    const line = el('p', 'g-line');
+    line.append(el('b', null, logged + '/' + N), document.createTextNode(' days logged, '), el('b', null, String(full)), document.createTextNode(full === 1 ? ' perfect day' : ' perfect days'));
+    box.append(line);
+  }
+
+  // ---------- day list ----------
+  // Rows are built once per set of days and then painted in place, so a sync
+  // repaint never replaces an input the user is typing in.
+  let openKey = null, builtSig = '', rebuildPending = false;
+  const rows = {};
+
+  function buildList(keys) {
+    const box = document.getElementById('days'); box.innerHTML = '';
+    Object.keys(rows).forEach(function (k) { delete rows[k]; });
+    keys.slice().reverse().forEach(function (key) {
+      const root = el('div', 'day');
+      const head = el('button', 'day-head'); head.type = 'button'; head.setAttribute('aria-expanded', 'false');
+      const top = el('div', 'd-top'); const date = el('span', 'd-date'); const score = el('span', 'd-score');
+      top.append(date, score);
+      const meta = el('div', 'd-meta'); const con = el('div', 'd-con');
+      head.append(top, meta, con);
+      head.addEventListener('click', function () { toggle(key); });
+      root.append(head); box.append(root);
+      rows[key] = { root: root, head: head, date: date, score: score, meta: meta, con: con, ed: null };
+    });
+    builtSig = keys.join(',');
+  }
+
+  function paintRow(key) {
+    const r = rows[key]; if (!r) return;
+    const rec = getDay(key), s = scoreOf(rec), sec = focusSec(key);
+    r.date.textContent = fmtDate(key);
+    const rel = relDay(key); if (rel) r.date.append(el('small', null, rel));
+    r.score.textContent = s + '/5'; r.score.classList.toggle('full', s === 5);
+    const bits = [];
+    if (has(rec.execution)) bits.push(String(rec.execution).trim() + '%');
+    if (has(rec.weight)) bits.push(String(rec.weight).trim() + ' kg');
+    if (has(rec.cash)) bits.push(fmtCZK(rec.cash));
+    if (sec > 0) bits.push('Focus ' + T.fmtHM(sec));
+    if (!isFilled(rec) && !sec) { r.meta.textContent = 'Not logged'; r.meta.classList.add('empty'); }
+    else { r.meta.textContent = bits.length ? bits.join(' · ') : 'Logged'; r.meta.classList.toggle('empty', !bits.length); }
+    r.con.textContent = has(rec.constraintPersonal) ? String(rec.constraintPersonal).trim() : '';
+    if (r.ed) paintEditor(key);
+  }
+
+  function buildEditor(key) {
+    const r = rows[key];
+    const ed = el('div', 'ed');
+    const hb = el('div', 'ed-habits'); const habitBtns = [];
+    HABITS.forEach(function (h) {
+      const b = el('button', 'habit'); b.type = 'button';
+      const nm = el('span', 'name', h.name), mn = el('span', 'min'), tk = el('span', 'tick', '✓');
+      b.append(nm, mn, tk);
+      b.addEventListener('click', function () {
+        const ok = done(h, getDay(key).d30 || {});   // judged on storage now, not on the painted state
+        if (h.timed) setHabit(key, h.key, ok ? null : GOAL);
+        else setHabit(key, h.key, ok ? null : true);
+        renderAll();
+      });
+      habitBtns.push({ h: h, b: b, mn: mn }); hb.append(b);
+    });
+    const fs = el('div', 'fields'); const inputs = [];
+    FIELDS.forEach(function (F) {
+      const lab = el('label', 'f' + (F.wide ? ' wide' : ''));
+      const cap = el('span', null, F.label + (F.unit ? ' (' + F.unit + ')' : '')); const extra = el('em');
+      cap.append(extra);
+      const inp = el('input'); inp.type = F.type; inp.placeholder = F.ph; inp.dataset.field = F.f;
+      if (F.mode) inp.inputMode = F.mode;
+      if (F.type === 'number') inp.step = 'any';
+      inp.autocomplete = 'off';
+      function commit() {
+        const v = inp.value.trim(), cur = getDay(key)[F.f];
+        if (v === (cur == null ? '' : String(cur))) return;   // nothing changed, write nothing
+        saveField(key, F.f, v);
+        flash(key);
+        renderAll();
+      }
+      inp.addEventListener('change', commit);
+      inp.addEventListener('blur', function () { commit(); if (rebuildPending) setTimeout(renderAll, 0); });
+      lab.append(cap, inp); fs.append(lab);
+      inputs.push({ F: F, inp: inp, extra: extra });
+    });
+    const saved = el('p', 'saved');
+    ed.append(hb, fs, saved);
+    r.root.append(ed);
+    r.ed = ed; r.habitBtns = habitBtns; r.inputs = inputs; r.saved = saved;
+  }
+
+  function paintEditor(key) {
+    const r = rows[key]; const rec = getDay(key), d30 = rec.d30 || {};
+    r.habitBtns.forEach(function (x) {
+      const ok = done(x.h, d30);
+      x.b.classList.toggle('done', ok); x.b.setAttribute('aria-pressed', ok ? 'true' : 'false');
+      x.mn.textContent = x.h.timed && Number(d30[x.h.key]) ? d30[x.h.key] + ' min' : '';
+    });
+    r.inputs.forEach(function (x) {
+      const v = rec[x.F.f];
+      if (document.activeElement !== x.inp) x.inp.value = v != null ? String(v) : '';
+      x.extra.textContent = x.F.f === 'cash' && has(v) ? fmtCZK(v) : '';
+    });
+  }
+
+  let flashTimer = null;
+  function flash(key) {
+    const r = rows[key]; if (!r || !r.saved) return;
+    r.saved.textContent = 'Saved';
+    clearTimeout(flashTimer); flashTimer = setTimeout(function () { if (r.saved) r.saved.textContent = ''; }, 1400);
+  }
+
+  function toggle(key) {
+    const prev = openKey;
+    if (prev && rows[prev] && rows[prev].ed) {
+      rows[prev].ed.hidden = true; rows[prev].root.classList.remove('open'); rows[prev].head.setAttribute('aria-expanded', 'false');
+    }
+    if (prev === key) { openKey = null; return; }
+    openKey = key;
+    const r = rows[key];
+    if (!r.ed) buildEditor(key);
+    r.ed.hidden = false; r.root.classList.add('open'); r.head.setAttribute('aria-expanded', 'true');
+    paintEditor(key);
+  }
+
+  function typing() { const a = document.activeElement; return !!(a && a.tagName === 'INPUT' && a.closest && a.closest('#days')); }
+
+  function renderAll() {
+    const keys = lastKeys();
+    renderGrid(keys);
+    if (keys.join(',') !== builtSig) {
+      // A new day rolled in. Rebuilding would drop the field being typed in, so wait for its blur.
+      if (builtSig && typing()) { rebuildPending = true; }
+      else {
+        rebuildPending = false;
+        const keep = openKey; openKey = null;
+        buildList(keys);
+        if (keep && rows[keep]) toggle(keep);
+      }
+    }
+    keys.forEach(paintRow);
+  }
+
+  renderAll();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) renderAll(); });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof initCloudSync !== 'function') return;
+    initCloudSync({ appKey: 'daily', syncedPrefixes: ['daily:', 'd30:'], onApplied: renderAll });
+    initCloudSync({ appKey: 'track', syncedPrefixes: ['toggl:'], onApplied: renderAll });
+  });
+})();
+</script>
+</body>
+</html>

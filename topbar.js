@@ -16,15 +16,16 @@
   // manual) close the list. `blurb` is the one line that says what the page
   // is for; the manual (guide.html) says the rest.
   const PAGES = [
-    { href: 'today.html',    key: 'today',    area: 'Now',      label: 'Today',          blurb: 'Habits, timer and the end-of-day check-in' },
-    { href: 'overview.html', key: 'overview', area: 'Now',      label: 'Overview',       blurb: 'Day score and your key numbers' },
-    { href: 'winner.html',   key: 'winner',   area: 'Vision',   label: 'Winner Worksheet', blurb: 'Vision board, goals, who you are and why' },
-    { href: 'business.html', key: 'business', area: 'Business', label: 'Business',       blurb: 'Revenue per client, from iDoklad' },
-    { href: 'finance.html',  key: 'finance',  area: 'Finance',  label: 'Finance',        blurb: 'Net worth, subscriptions, spending' },
-    { href: 'daily.html',    key: 'daily',    area: 'Day',      label: 'Daily tracker',  blurb: 'The daily log and the 30-day challenge' },
-    { href: 'track.html',    key: 'track',    area: 'Day',      label: 'Timer',          blurb: 'Time tracking by project' },
-    { href: 'index.html',    key: 'hub',                        label: 'Hub',            blurb: 'Every page, by area' },
+    { href: 'today.html',    key: 'today',    area: 'Daily',    label: 'Today',          blurb: 'Habits, timer and the end-of-day check-in' },
+    { href: 'track.html',    key: 'track',    area: 'Daily',    label: 'Timer',          blurb: 'All projects and your tracked time' },
+    { href: 'history.html',  key: 'history',  area: 'Daily',    label: 'History',        blurb: 'Last 30 days, fix any day' },
+    { href: 'overview.html', key: 'overview', area: 'Daily',    label: 'Overview',       blurb: 'Day score, revenue, goals, focus' },
+    { href: 'winner.html',   key: 'winner',   area: 'Goals and money', label: 'Winner Worksheet', blurb: 'Vision board, goals, who you are and why' },
+    { href: 'business.html', key: 'business', area: 'Goals and money', label: 'Business',  blurb: 'Revenue per client, from iDoklad' },
+    { href: 'finance.html',  key: 'finance',  area: 'Goals and money', label: 'Finance',   blurb: 'Net worth, subscriptions, spending' },
+    { href: 'index.html',    key: 'hub',                        label: 'Hub',            blurb: 'Every page in one place' },
     { href: 'guide.html',    key: 'guide',                      label: 'How this works', blurb: 'What each page is for and how the pieces connect' },
+    { href: 'daily.html',    key: 'daily',    hidden: true,     label: 'Full log (old)', blurb: 'The old long daily form' },
   ];
 
   // -------- CSS --------
@@ -226,7 +227,9 @@ body.topbar-modal-open { overflow: hidden; touch-action: none; }
     // An area heading before the first page of each area; a rule before the
     // first page that has no area.
     let lastArea = null, ruled = false;
-    const items = PAGES.map(p => {
+    // `hidden` pages keep their identity (so the page still gets its title)
+    // but stay out of the menu.
+    const items = PAGES.filter(p => !p.hidden).map(p => {
       const head = p.area && p.area !== lastArea ? `
     <li class="nav-area">${escapeHtml(p.area)}</li>` : '';
       const sep = !p.area && !ruled;
