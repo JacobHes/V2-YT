@@ -140,7 +140,7 @@ body::after {
 }
 .bento-extra { margin-top: 24px; }
 /* Below ~1000px a two-tile area is too narrow for a long title such as
- * SUPPLEMENTS, so the areas stack and each keeps its two tiles side by side. */
+ * DAILY TRACKER, so the areas stack and each keeps its two tiles side by side. */
 @media (max-width: 1000px) {
   .areas { grid-template-columns: 1fr; }
   .bento-extra { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -276,40 +276,12 @@ body::after {
       </div>
     </section>
 
-    <section class="area" aria-labelledby="area-health">
-      <h2 class="area-title" id="area-health">Health</h2>
-      <div class="bento">
-        <a class="tile" href="gym.html">
-          <div class="tile-top">
-            <span class="tile-num">·04</span>
-          </div>
-          <div class="tile-spacer"></div>
-          <h2 class="tile-title">Fitness</h2>
-          <div class="tile-foot">
-            <span class="tile-sub">Workouts, splits, sessions</span>
-            <span class="tile-arrow">→</span>
-          </div>
-        </a>
-        <a class="tile" href="health.html">
-          <div class="tile-top">
-            <span class="tile-num">·05</span>
-          </div>
-          <div class="tile-spacer"></div>
-          <h2 class="tile-title">Supplements</h2>
-          <div class="tile-foot">
-            <span class="tile-sub">Daily supplement stack</span>
-            <span class="tile-arrow">→</span>
-          </div>
-        </a>
-      </div>
-    </section>
-
-    <section class="area" aria-labelledby="area-day">
+    <section class="area area-full" aria-labelledby="area-day">
       <h2 class="area-title" id="area-day">Day</h2>
       <div class="bento">
         <a class="tile" href="daily.html">
           <div class="tile-top">
-            <span class="tile-num">·06</span>
+            <span class="tile-num">·04</span>
           </div>
           <div class="tile-spacer"></div>
           <h2 class="tile-title">Daily Tracker</h2>
@@ -320,7 +292,7 @@ body::after {
         </a>
         <a class="tile" href="track.html">
           <div class="tile-top">
-            <span class="tile-num">·07</span>
+            <span class="tile-num">·05</span>
           </div>
           <div class="tile-spacer"></div>
           <h2 class="tile-title">Timer</h2>
@@ -337,7 +309,7 @@ body::after {
   <div class="bento bento-extra">
     <a class="tile" href="guide.html">
       <div class="tile-top">
-        <span class="tile-num">·08</span>
+        <span class="tile-num">·06</span>
       </div>
       <div class="tile-spacer"></div>
       <h2 class="tile-title">How this works</h2>

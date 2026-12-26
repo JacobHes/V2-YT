@@ -89,8 +89,6 @@
       <li><a href="#winner">Winner Worksheet</a></li>
       <li><a href="#business">Business</a></li>
       <li><a href="#finance">Finance</a></li>
-      <li><a href="#fitness">Fitness</a></li>
-      <li><a href="#supplements">Supplements</a></li>
       <li><a href="#daily">Daily tracker</a></li>
       <li><a href="#track">Timer</a></li>
       <li><a href="#day">The day boundary</a></li>
@@ -144,31 +142,6 @@
     </ul>
   </section>
 
-  <!-- ===== fitness ===== -->
-  <section class="sheet lab-sheet" id="fitness">
-    <div class="sheet-head"><h2>Fitness</h2><a class="open" href="gym.html">Open</a></div>
-    <p class="purpose">A progressive-overload gym log. Pick push, pull or legs and home or commercial gym, log today's top set for each exercise, and it tells you what to do next time: hold the weight or add to it, based on how the reps went.</p>
-    <h3>What each part shows</h3>
-    <ul>
-      <li><b>Weight tracker</b>: current bodyweight, a seven-day trend, an estimated composition.</li>
-      <li><b>Progress photos</b>: a grid you can compare side by side or delete from.</li>
-      <li><b>Gym log</b>: pick your split and gym, log weight and reps per exercise as pills, and get a next-session recommendation with your estimated one-rep max, best set and session count.</li>
-      <li><b>Edit exercise</b>: rename, mark it bodyweight, set the starting weight, rep range and increment, or delete it.</li>
-    </ul>
-    <p>Everything lives only on this page; nothing here is read by another page in the dashboard.</p>
-  </section>
-
-  <!-- ===== supplements ===== -->
-  <section class="sheet lab-sheet" id="supplements">
-    <div class="sheet-head"><h2>Supplements</h2><a class="open" href="health.html">Open</a></div>
-    <p class="purpose">Your daily supplement stack. Build the list once with dose, time window and a note, then tick each one off as you take it. A running count shows how many are done, and a missed dose is flagged once its window's cutoff passes untaken.</p>
-    <h3>What each part shows</h3>
-    <ul>
-      <li><b>Daily stack</b>: your items grouped by Morning, Lunch and Evening, each with a switch for taken, a note, and a running-low flag.</li>
-      <li><b>Add to stack</b>: search a built-in catalogue or type your own, with dose and window.</li>
-    </ul>
-  </section>
-
   <!-- ===== daily ===== -->
   <section class="sheet lab-sheet" id="daily">
     <div class="sheet-head"><h2>Daily tracker</h2><a class="open" href="daily.html">Open</a></div>
@@ -184,7 +157,7 @@
       <li><b>Energy curve</b>: log low, medium or high for morning, afternoon and evening. After three days it names your peak window.</li>
       <li><b>Past days</b>: the last 30 days at a glance, tap to reopen and correct any of them.</li>
     </ul>
-    <p>Everything saves as you type. This page's day flips at midnight in Prague time, not 06:00 like Supplements, so a very late entry lands on the calendar day it is typed, not the day before.</p>
+    <p>Everything saves as you type. This page's day flips at midnight in Prague time, not 06:00 like the top bar, so a very late entry lands on the calendar day it is typed, not the day before.</p>
   </section>
 
   <!-- ===== track ===== -->
@@ -204,13 +177,13 @@
   <!-- ===== the day ===== -->
   <section class="sheet lab-sheet" id="day">
     <div class="sheet-head"><h2>The day boundary</h2></div>
-    <p>Supplements and the top bar treat the day as flipping at <b>06:00</b>, so an entry made at 01:00 still belongs to the day you are finishing. The Daily tracker and Track use the calendar date in Europe/Prague. Between midnight and six the two disagree.</p>
+    <p>The top bar treats the day as flipping at <b>06:00</b>, so an entry made at 01:00 still belongs to the day you are finishing. The Daily tracker and Track use the calendar date in Europe/Prague. Between midnight and six the two disagree.</p>
   </section>
 
   <!-- ===== hub ===== -->
   <section class="sheet lab-sheet" id="hub">
     <div class="sheet-head"><h2>Hub and settings</h2><a class="open" href="index.html">Open</a></div>
-    <p class="purpose">The front door. Every page as a tile, grouped into four areas: <b>Business</b>, <b>Finance</b>, <b>Health</b> and <b>Day</b>, and behind the Settings button the body profile the other pages read when they need your weight: height, weight, age, sex, active hours a week.</p>
+    <p class="purpose">The front door. Every page as a tile, grouped into areas: <b>Vision</b>, <b>Business</b>, <b>Finance</b> and <b>Day</b>, and behind the Settings button the body profile the other pages read when they need your weight: height, weight, age, sex, active hours a week.</p>
     <h3>Settings</h3>
     <ul>
       <li><b>Your data</b>: height in cm or feet, weight in kg or lb, age, sex, active hours per week. Save writes the profile once; every page reads it.</li>
@@ -224,7 +197,7 @@
     <ul>
       <li><b>Local first.</b> The page always reads and writes locally. If the cloud is unreachable the page still works; it just stops syncing until it is back.</li>
       <li><b>Merge, not overwrite.</b> On load a page pulls the cloud row, merges it with local, then uploads. Deletions are remembered so a delete on one device is not undone by another.</li>
-      <li><b>One row per page.</b> Daily, Track, Finance, Supplements each own a row. Track also writes into Daily's row, which is how tracked minutes appear in the daily log without retyping.</li>
+      <li><b>One row per page.</b> Daily, Track and Finance each own a row; the body profile from Settings keeps its own. Track also writes into Daily's row, which is how tracked minutes appear in the daily log without retyping.</li>
       <li><b>Business has no row.</b> It reads iDoklad through the site and keeps the last answer in the browser, so it opens instantly and still shows the last figures offline.</li>
       <li><b>The site itself</b> is static files on Vercel, deployed from the GitHub repository on every push to main.</li>
     </ul>
