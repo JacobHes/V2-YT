@@ -46,6 +46,7 @@
   .ov-chip-val { display: block; margin-top: 4px; font-size: 19px; font-weight: 700; white-space: nowrap; }
 
   /* ---------- the glance grid ---------- */
+  .ov-wide { grid-column: 1 / -1; }
   .ov-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
   .ov-card {
     display: block; min-width: 0;
@@ -91,15 +92,10 @@
   </section>
 
   <section class="ov-grid" aria-label="At a glance">
-    <a class="ov-card" href="business.html">
+    <a class="ov-card ov-wide" href="business.html">
       <span class="ov-card-label">Revenue</span>
       <span class="ov-card-val" id="ovRev">–</span>
       <span class="ov-card-sub" id="ovRevSub">this month</span>
-    </a>
-    <a class="ov-card" href="finance.html">
-      <span class="ov-card-label">Net worth</span>
-      <span class="ov-card-val" id="ovNw">–</span>
-      <span class="ov-card-sub" id="ovNwSub">all accounts</span>
     </a>
     <a class="ov-card" href="winner.html">
       <span class="ov-card-label">Goals</span>
@@ -125,7 +121,6 @@
   // the page that owns it:
   //   day score, habits, sleep  daily:YYYY-MM-DD  (daily.html)
   //   focus today / week        toggl:day:*, toggl:running  (track.html)
-  //   net worth                 nw:bank|stocks|crypto|other, CHF base  (finance.html)
   //   revenue                   biz:cache + /api/idoklad-invoices  (business.html)
   //   goals                     ww:goals, horizon "month"  (winner.html)
   // The only keys it writes are local, unsynced ones: biz:cache (the same
@@ -224,34 +219,6 @@
     $('ovGoalsSub').textContent = done === month.length ? 'all done this month' : 'done this month';
   }
 
-  // ---- Finance: net worth (finance.html renderAllNetWorth) ----
-  // Amounts are stored in CHF; Finance converts with open.er-api.com rates.
-  const NW_CATS = ['bank', 'stocks', 'crypto', 'other'];
-  let czkRate = (function () { const r = read('ov:rate', null); return r && r.czk > 0 ? r.czk : null; })();
-  function renderNetWorth() {
-    let grandCHF = 0, any = false;
-    NW_CATS.forEach((c) => {
-      const items = read('nw:' + c, []);
-      if (Array.isArray(items)) items.forEach((it) => { any = true; grandCHF += Number(it && it.amount) || 0; });
-    });
-    const el = $('ovNw');
-    if (!any) { el.textContent = '–'; $('ovNwSub').textContent = 'no accounts yet'; return; }
-    if (!czkRate) { el.textContent = '–'; $('ovNwSub').textContent = 'loading rate'; return; }
-    el.textContent = fmtKc(grandCHF * czkRate);
-    $('ovNwSub').textContent = 'all accounts';
-    fit(el);
-  }
-  async function loadRate() {
-    try {
-      const res = await fetch('https://open.er-api.com/v6/latest/CHF');
-      const data = await res.json();
-      if (data && data.rates && data.rates.CZK > 0) {
-        czkRate = data.rates.CZK;
-        try { localStorage.setItem('ov:rate', JSON.stringify({ czk: czkRate, at: Date.now() })); } catch (e) {}
-        renderNetWorth();
-      }
-    } catch (e) {}
-  }
 
   // ---- Business: revenue this month (business.html norm + biz:cache) ----
   const CACHE_KEY = 'biz:cache', PW_KEY = 'dash:key';
@@ -290,14 +257,13 @@
     } catch (e) { /* offline or a local preview: the cached figure stays */ }
   }
 
-  function renderAll() { renderDay(); renderGoals(); renderNetWorth(); renderRevenue(); }
+  function renderAll() { renderDay(); renderGoals(); renderRevenue(); }
   renderAll();
-  loadRate();
   loadRevenue();
   // A running timer keeps counting; the day also rolls over at midnight.
   setInterval(renderDay, 30000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') renderAll(); });
-  window.addEventListener('resize', () => { fit($('ovNw')); fit($('ovRev')); });
+  window.addEventListener('resize', () => { fit($('ovRev')); });
 
   // ---- cloud sync: pull only, one instance per owning page's row ----
   // Each config matches its owning page exactly, so the merge is the same
@@ -306,12 +272,6 @@
     if (typeof initCloudSync !== 'function') return;
     initCloudSync({ appKey: 'daily', syncedPrefixes: ['daily:', 'd30:'], onApplied: renderDay });
     initCloudSync({ appKey: 'track', syncedPrefixes: ['toggl:'], onApplied: renderDay });
-    initCloudSync({
-      appKey: 'finance',
-      syncedKeys: ['subs', 'wishlist', 'incoming_orders', 'nw_currency', 'nw:activity', 'nw:history'],
-      syncedPrefixes: ['nw:'],
-      onApplied: renderNetWorth
-    });
     initCloudSync({ appKey: 'winner', syncedPrefixes: ['ww:'], onApplied: renderGoals });
   });
 })();
