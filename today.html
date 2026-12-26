@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/api/config"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121316">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Today">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="hh-touch-icon.png">
+<link rel="icon" href="hh-icon.svg" type="image/svg+xml">
+<title>Today</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sync.js" defer></script>
+<script src="topbar.js" defer></script>
+<script src="track-core.js"></script>
+<link rel="stylesheet" href="hh-theme.css">
+<style>
+  body.hh { padding: 20px 16px 96px; }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 0 6px; }
+  .head h1 { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.01em; color: var(--hh-ink); }
+  .head .date { font-size: 13px; color: var(--hh-ink-3); }
+  .score { font-size: 15px; font-weight: 700; color: var(--hh-ink); }
+  .bar { height: 6px; border-radius: 6px; background: var(--hh-line); overflow: hidden; margin: 0 0 22px; }
+  .bar > i { display: block; height: 100%; width: 0; background: var(--hh-gold); transition: width .25s; }
+  .label { font-size: 11px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--hh-ink-3); margin: 0 0 10px; }
+  .list { display: grid; gap: 8px; margin: 0 0 26px; }
+  .habit { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 12px 16px;
+    background: var(--hh-card); border: 1px solid var(--hh-line); border-radius: 14px; text-align: left;
+    font: inherit; color: var(--hh-ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .habit .name { flex: 1; font-size: 16px; font-weight: 600; }
+  .habit .min { font-size: 13px; color: var(--hh-ink-3); }
+  .habit .tick { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--hh-line-2);
+    display: grid; place-items: center; color: transparent; font-size: 15px; font-weight: 900; }
+  .habit.done { border-color: var(--hh-gold); }
+  .habit.done .tick { background: var(--hh-gold); border-color: var(--hh-gold); color: var(--hh-gold-ink); }
+  .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px; }
+  .tile { min-height: 78px; padding: 12px 14px; background: var(--hh-card); border: 1px solid var(--hh-line); border-radius: 14px;
+    text-align: left; font: inherit; color: var(--hh-ink); cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+    -webkit-tap-highlight-color: transparent; }
+  .tile .t-name { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+  .tile .dot { width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+  .tile .t-time { font-size: 13px; color: var(--hh-ink-3); font-variant-numeric: tabular-nums; }
+  .tile.on { background: var(--hh-dark-900); border-color: var(--hh-dark-900); color: #fff; }
+  .tile.on .t-time { color: var(--hh-gold); font-size: 17px; font-weight: 700; }
+  .note { font-size: 12.5px; color: var(--hh-ink-3); margin: 0 0 26px; }
+  .btn { display: block; width: 100%; min-height: 54px; border: 0; border-radius: 14px; font: inherit; font-size: 16px; font-weight: 700;
+    cursor: pointer; background: var(--hh-dark-900); color: #fff; }
+  .btn.gold { background: var(--hh-gold); color: var(--hh-gold-ink); }
+  .btn.ghost { background: transparent; color: var(--hh-ink-2); border: 1px solid var(--hh-line-2); }
+  .stopbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+    background: var(--hh-dark-900); color: #fff; display: none; }
+  .stopbar.show { display: block; }
+  .stopbar .in { max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  .stopbar .what { flex: 1; font-size: 14px; }
+  .stopbar .what b { display: block; font-size: 20px; color: var(--hh-gold); font-variant-numeric: tabular-nums; }
+  .stopbar button { min-height: 48px; padding: 0 22px; border: 0; border-radius: 12px; background: var(--hh-gold); color: var(--hh-gold-ink); font: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
+  .checkin { background: var(--hh-card); border: 1px solid var(--hh-line); border-radius: 16px; padding: 18px 16px; margin: 0 0 26px; }
+  .checkin[hidden] { display: none; }
+  .q-step { font-size: 12px; color: var(--hh-ink-3); margin: 0 0 6px; }
+  .q { font-size: 20px; font-weight: 800; margin: 0 0 16px; color: var(--hh-ink); }
+  .chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; }
+  .chip { min-height: 50px; border-radius: 12px; border: 1px solid var(--hh-line-2); background: transparent; font: inherit; font-size: 16px; font-weight: 700; color: var(--hh-ink); cursor: pointer; }
+  .chip.sel { background: var(--hh-gold); border-color: var(--hh-gold); color: var(--hh-gold-ink); }
+  .stepper { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; }
+  .stepper button { width: 54px; height: 54px; border-radius: 12px; border: 1px solid var(--hh-line-2); background: transparent; font: inherit; font-size: 24px; font-weight: 700; color: var(--hh-ink); cursor: pointer; }
+  .stepper input, .field { flex: 1; min-width: 0; height: 54px; border-radius: 12px; border: 1px solid var(--hh-line-2); background: var(--hh-field, transparent);
+    font: inherit; font-size: 20px; font-weight: 700; text-align: center; color: var(--hh-ink); }
+  .field { width: 100%; font-size: 16px; font-weight: 500; text-align: left; padding: 0 14px; margin: 0 0 8px; }
+  .hint { font-size: 12.5px; color: var(--hh-ink-3); margin: 0 0 16px; min-height: 1em; }
+  .q-nav { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; }
+  .links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .links a { flex: 1; text-align: center; padding: 12px 8px; border: 1px solid var(--hh-line-2); border-radius: 12px; font-size: 13.5px; font-weight: 600; color: var(--hh-ink-2); text-decoration: none; }
+</style>
+</head>
+<body class="hh">
+<div class="wrap">
+
+  <div class="head"><h1>Today</h1><span class="score" id="score">0/5</span></div>
+  <div class="date" id="date" style="margin:0 0 10px"></div>
+  <div class="bar"><i id="scoreBar"></i></div>
+
+  <div class="label">Habits</div>
+  <div class="list" id="habits"></div>
+
+  <div class="label">Timer</div>
+  <div class="tiles" id="tiles"></div>
+  <p class="note">Tap to start, tap again to stop. Work, study, meditation and gym minutes tick your habits by themselves.</p>
+
+  <section class="checkin" id="checkin" hidden aria-live="polite"></section>
+  <button class="btn" type="button" id="endDay">End day</button>
+
+  <div class="links" style="margin-top:14px">
+    <a href="overview.html">Overview</a>
+    <a href="daily.html">Full daily log</a>
+    <a href="index.html">More</a>
+  </div>
+</div>
+
+<div class="stopbar" id="stopbar"><div class="in">
+  <div class="what"><span id="runName"></span><b id="runClock">0:00:00</b></div>
+  <button type="button" id="stopBtn">Stop</button>
+</div></div>
+
+<script>
+(function () {
+  'use strict';
+  const T = window.TrackCore;
+
+  // DISCIPLINED30's five habits, the same keys and rule as daily.html:
+  // plan is a tick, the other four count as done at 10 minutes or more.
+  const GOAL = 10;
+  const HABITS = [
+    { key: 'plan',     name: 'Plan the day',     timed: false },
+    { key: 'deep',     name: 'Deep work',        timed: true  },
+    { key: 'study',    name: 'Study',            timed: true  },
+    { key: 'meditate', name: 'Meditate',         timed: true  },
+    { key: 'workout',  name: 'Workout + macros', timed: true  }
+  ];
+
+  function getDay(key) { return T.loadJSON('daily:' + key, {}) || {}; }
+  function isFilled(obj) { return Object.keys(obj).some(function (k) { const v = obj[k]; return v !== '' && v !== false && v != null; }); }
+  function setDay(key, obj) { if (isFilled(obj)) T.saveJSON('daily:' + key, obj); else localStorage.removeItem('daily:' + key); }
+  function done(h, d30) { return h.timed ? (Number(d30[h.key]) || 0) >= GOAL : !!d30[h.key]; }
+  function setHabit(key, value) {
+    const k = T.todayKey(), day = getDay(k);
+    day.d30 = day.d30 || {};
+    if (value === null || value === '' || value === false || value === 0) delete day.d30[key]; else day.d30[key] = value;
+    if (!Object.keys(day.d30).length) delete day.d30;
+    setDay(k, day);
+  }
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  // ---------- habits ----------
+  function renderHabits() {
+    const d30 = getDay(T.todayKey()).d30 || {};
+    const box = document.getElementById('habits'); box.innerHTML = '';
+    let n = 0;
+    HABITS.forEach(function (h) {
+      const ok = done(h, d30); if (ok) n++;
+      const b = el('button', 'habit' + (ok ? ' done' : '')); b.type = 'button';
+      b.setAttribute('aria-pressed', ok ? 'true' : 'false');
+      b.append(el('span', 'name', h.name));
+      if (h.timed && Number(d30[h.key])) b.append(el('span', 'min', d30[h.key] + ' min'));
+      b.append(el('span', 'tick', '✓'));
+      b.addEventListener('click', function () {
+        if (h.timed) setHabit(h.key, ok ? null : GOAL);
+        else setHabit(h.key, ok ? null : true);
+        renderAll();
+      });
+      box.append(b);
+    });
+    document.getElementById('score').textContent = n + '/5';
+    document.getElementById('scoreBar').style.width = (n / 5 * 100) + '%';
+  }
+
+  // ---------- timer tiles ----------
+  let tick = null;
+  function renderTimer() {
+    const run = T.getRunning(), key = T.todayKey();
+    const totals = T.totalsFor([key]).map;
+    const box = document.getElementById('tiles'); box.innerHTML = '';
+    const projects = T.getProjects();
+    if (!projects.length) { box.append(el('p', 'note', 'Loading your projects…')); }
+    projects.forEach(function (p) {
+      const on = !!(run && run.projectId === p.id);
+      const b = el('button', 'tile' + (on ? ' on' : '')); b.type = 'button';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const nm = el('span', 't-name'); const dot = el('span', 'dot'); dot.style.background = p.color; nm.append(dot, el('span', null, p.name));
+      const tm = el('span', 't-time'); tm.dataset.pid = p.id;
+      tm.textContent = on ? T.fmtClock((Date.now() - run.startedAt) / 1000) : (totals[p.id] ? T.fmtHM(totals[p.id]) + ' today' : '–');
+      b.append(nm, tm);
+      b.addEventListener('click', function () {
+        if (on) T.stopRunning(); else T.startProject(p.id);
+        renderAll();
+      });
+      box.append(b);
+    });
+    const bar = document.getElementById('stopbar');
+    clearInterval(tick);
+    if (run) {
+      const p = T.projById(run.projectId) || { name: 'Timer' };
+      document.getElementById('runName').textContent = p.name;
+      bar.classList.add('show');
+      const paint = function () {
+        const s = T.fmtClock((Date.now() - run.startedAt) / 1000);
+        document.getElementById('runClock').textContent = s;
+        const live = box.querySelector('.tile.on .t-time'); if (live) live.textContent = s;
+      };
+      paint(); tick = setInterval(paint, 1000);
+    } else bar.classList.remove('show');
+  }
+  document.getElementById('stopBtn').addEventListener('click', function () { T.stopRunning(); renderAll(); });
+
+  // ---------- evening check-in: four questions, one at a time ----------
+  // Answers go into the same daily:<date> fields daily.html shows, as strings.
+  function lastWeight() {
+    const today = T.todayKey(); let best = null;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || k.indexOf('daily:') !== 0) continue;
+      const d = k.slice(6); if (d > today) continue;
+      const w = (T.loadJSON(k, {}) || {}).weight;
+      if (w !== undefined && w !== '' && (!best || d > best.d)) best = { d: d, w: w };
+    }
+    return best ? Number(best.w) : null;
+  }
+  const QS = [
+    { field: 'execution', q: 'How well did you execute today?', kind: 'chips', opts: ['0', '20', '40', '60', '80', '100'], suffix: '%' },
+    { field: 'weight', q: 'Weight this morning?', kind: 'stepper', step: 0.1, unit: 'kg' },
+    { field: 'cash', q: 'Cash today?', kind: 'number', ph: 'CZK' },
+    { field: 'constraintPersonal', q: 'What held you back today?', kind: 'text', ph: 'One line is enough' }
+  ];
+  let step = -1;
+  function saveField(f, v) {
+    const k = T.todayKey(), day = getDay(k);
+    if (v === '' || v == null) delete day[f]; else day[f] = String(v);
+    setDay(k, day);
+  }
+  function renderCheckin() {
+    const box = document.getElementById('checkin'), end = document.getElementById('endDay');
+    if (step < 0) { box.hidden = true; end.hidden = false; return; }
+    box.hidden = false; end.hidden = true; box.innerHTML = '';
+    if (step >= QS.length) {
+      box.append(el('p', 'q', 'Day logged.'), el('p', 'hint', 'Everything is in your daily log too.'));
+      const b = el('button', 'btn ghost', 'Close'); b.type = 'button';
+      b.addEventListener('click', function () { step = -1; renderCheckin(); }); box.append(b); return;
+    }
+    const Q = QS[step], cur = getDay(T.todayKey())[Q.field];
+    box.append(el('p', 'q-step', 'Question ' + (step + 1) + ' of ' + QS.length), el('p', 'q', Q.q));
+    let read = function () { return cur; };
+    if (Q.kind === 'chips') {
+      const g = el('div', 'chips'); let sel = cur != null ? String(cur) : null;
+      Q.opts.forEach(function (o) {
+        const c = el('button', 'chip' + (sel === o ? ' sel' : ''), o + Q.suffix); c.type = 'button';
+        c.setAttribute('aria-pressed', sel === o ? 'true' : 'false');
+        c.addEventListener('click', function () { saveField(Q.field, o); step++; renderCheckin(); });
+        g.append(c);
+      });
+      box.append(g);
+      read = function () { return getDay(T.todayKey())[Q.field]; };
+    } else if (Q.kind === 'stepper') {
+      const start = cur !== undefined && cur !== '' ? Number(cur) : lastWeight();
+      const s = el('div', 'stepper');
+      const minus = el('button', null, '−'), plus = el('button', null, '+');
+      minus.type = plus.type = 'button'; minus.setAttribute('aria-label', 'Less'); plus.setAttribute('aria-label', 'More');
+      const inp = el('input'); inp.type = 'number'; inp.inputMode = 'decimal'; inp.step = 'any';
+      inp.setAttribute('aria-label', Q.q); inp.value = start != null && !isNaN(start) ? start.toFixed(1) : '';
+      function bump(d) { const v = Number(inp.value) || 0; inp.value = (Math.round((v + d) * 10) / 10).toFixed(1); }
+      minus.addEventListener('click', function () { bump(-Q.step); }); plus.addEventListener('click', function () { bump(Q.step); });
+      s.append(minus, inp, plus); box.append(s);
+      box.append(el('p', 'hint', (cur === undefined || cur === '') && start != null ? 'Prefilled from your last entry, ' + Q.unit : Q.unit));
+      read = function () { return inp.value.trim(); };
+    } else {
+      const inp = el('input', 'field'); inp.type = Q.kind === 'number' ? 'number' : 'text';
+      if (Q.kind === 'number') { inp.inputMode = 'decimal'; inp.step = 'any'; }
+      inp.placeholder = Q.ph; inp.value = cur != null ? cur : ''; inp.setAttribute('aria-label', Q.q);
+      box.append(inp, el('p', 'hint', 'Optional, leave empty to skip'));
+      read = function () { return inp.value.trim(); };
+      setTimeout(function () { inp.focus(); }, 30);
+    }
+    const nav = el('div', 'q-nav');
+    const back = el('button', 'btn ghost', step === 0 ? 'Cancel' : 'Back'); back.type = 'button';
+    const next = el('button', 'btn gold', step === QS.length - 1 ? 'Finish' : 'Next'); next.type = 'button';
+    back.addEventListener('click', function () { step = step === 0 ? -1 : step - 1; renderCheckin(); });
+    next.addEventListener('click', function () {
+      if (Q.kind !== 'chips') saveField(Q.field, read());
+      step++; renderCheckin();
+    });
+    nav.append(back, next); box.append(nav);
+  }
+  document.getElementById('endDay').addEventListener('click', function () { step = 0; renderCheckin(); });
+
+  function renderDate() {
+    const [y, m, d] = T.todayKey().split('-').map(Number);
+    document.getElementById('date').textContent = new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  function renderAll() { renderDate(); renderHabits(); renderTimer(); }
+  renderAll(); renderCheckin();
+
+  // Coming back to the app after midnight or from another device: repaint.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) renderAll(); });
+
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof initCloudSync !== 'function') return;
+    initCloudSync({
+      appKey: 'track', syncedPrefixes: ['toggl:'],
+      onApplied: renderAll,
+      onReady: function (info) { if (info && info.fallback) return; if (T.ensureDefaultProjects()) renderAll(); }
+    });
+    initCloudSync({ appKey: 'daily', syncedPrefixes: ['daily:', 'd30:'], onApplied: renderAll });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "name": "Jacob's Dashboard",
+  "short_name": "Today",
+  "start_url": "/today.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#121316",
+  "theme_color": "#121316",
+  "icons": [
+    { "src": "/hh-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/hh-icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

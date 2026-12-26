@@ -16,6 +16,8 @@
   // manual) close the list. `blurb` is the one line that says what the page
   // is for; the manual (guide.html) says the rest.
   const PAGES = [
+    { href: 'today.html',    key: 'today',    area: 'Now',      label: 'Today',          blurb: 'Habits, timer and the end-of-day check-in' },
+    { href: 'overview.html', key: 'overview', area: 'Now',      label: 'Overview',       blurb: 'Day score and your key numbers' },
     { href: 'winner.html',   key: 'winner',   area: 'Vision',   label: 'Winner Worksheet', blurb: 'Vision board, goals, who you are and why' },
     { href: 'business.html', key: 'business', area: 'Business', label: 'Business',       blurb: 'Revenue per client, from iDoklad' },
     { href: 'finance.html',  key: 'finance',  area: 'Finance',  label: 'Finance',        blurb: 'Net worth, subscriptions, spending' },

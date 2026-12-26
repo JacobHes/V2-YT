@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="/api/config"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121316">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Overview · Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="sync.js" defer></script>
+<script src="topbar.js" defer></script>
+<link rel="stylesheet" href="hh-theme.css">
+<style>
+  body.hh { padding: 18px 16px 40px; }
+  .ov { max-width: 560px; margin: 0 auto; display: grid; gap: 12px; }
+  .ov a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+  .ov a:focus-visible { outline: 2px solid var(--hh-gold); outline-offset: 2px; border-radius: var(--hh-radius); }
+
+  /* ---------- the day score ---------- */
+  .ov-day {
+    padding: 18px 16px 16px;
+    background: var(--hh-dark-900);
+    color: #fff;
+    border-radius: var(--hh-radius);
+    text-align: center;
+  }
+  .ov-date { font-size: 11px; font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; color: var(--hh-gold); }
+  .ov-ring { position: relative; display: block; width: 184px; height: 184px; margin: 12px auto 14px; }
+  .ov-ring svg { display: block; width: 100%; height: 100%; transform: rotate(-90deg); }
+  .ov-ring .track { stroke: var(--hh-dark-700); }
+  .ov-ring .bar { stroke: var(--hh-gold); transition: stroke-dashoffset 0.5s ease; }
+  .ov-ring-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .ov-pct { font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+  .ov-pct small { font-size: 24px; font-weight: 600; margin-left: 2px; }
+  .ov-pct-label { margin-top: 6px; font-size: 11px; font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(255,255,255,0.6); }
+
+  .ov-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .ov-chip {
+    display: block; padding: 10px 6px;
+    background: var(--hh-dark-700);
+    border-radius: var(--hh-radius-sm);
+  }
+  .ov-chip-label { display: block; font-size: 10px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(255,255,255,0.55); }
+  .ov-chip-val { display: block; margin-top: 4px; font-size: 19px; font-weight: 700; white-space: nowrap; }
+
+  /* ---------- the glance grid ---------- */
+  .ov-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ov-card {
+    display: block; min-width: 0;
+    padding: 14px 14px 13px;
+    background: var(--hh-card);
+    border: 1px solid var(--hh-line);
+    border-radius: var(--hh-radius);
+  }
+  .ov-card::before { content: ""; display: block; width: 22px; height: 2px; margin-bottom: 10px; background: var(--hh-gold); }
+  .ov-card-label { display: block; font-size: 10.5px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--hh-ink-3); }
+  .ov-card-val { display: block; margin-top: 8px; font-size: 24px; font-weight: 700; line-height: 1.1; white-space: nowrap; overflow: hidden; }
+  .ov-card-val.note { font-size: 15px; font-weight: 600; white-space: normal; color: var(--hh-gold-ink); }
+  .ov-card-sub { display: block; margin-top: 5px; font-size: 12px; color: var(--hh-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ov-muted { color: var(--hh-ink-3); }
+
+  @media (hover: hover) {
+    .ov-card:hover { border-color: var(--hh-line-2); }
+    .ov-chip:hover { background: var(--hh-dark-500); }
+  }
+</style>
+</head>
+<body class="hh">
+<main class="ov">
+
+  <section class="ov-day" aria-label="Today">
+    <div class="ov-date" id="ovDate">Today</div>
+    <a class="ov-ring" href="daily.html" aria-label="Day score, open the Daily tracker">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="track" cx="60" cy="60" r="52" fill="none" stroke-width="10"></circle>
+        <circle class="bar" id="ovRingBar" cx="60" cy="60" r="52" fill="none" stroke-width="10" stroke-linecap="round"
+                stroke-dasharray="326.73" stroke-dashoffset="326.73"></circle>
+      </svg>
+      <span class="ov-ring-mid">
+        <span class="ov-pct" id="ovPct">0<small>%</small></span>
+        <span class="ov-pct-label">day score</span>
+      </span>
+    </a>
+    <div class="ov-chips">
+      <a class="ov-chip" href="track.html"><span class="ov-chip-label">Focus</span><span class="ov-chip-val" id="ovFocus">0m</span></a>
+      <a class="ov-chip" href="daily.html"><span class="ov-chip-label">Habits</span><span class="ov-chip-val" id="ovHabits">0/5</span></a>
+      <a class="ov-chip" href="daily.html"><span class="ov-chip-label">Sleep</span><span class="ov-chip-val" id="ovSleep">–</span></a>
+    </div>
+  </section>
+
+  <section class="ov-grid" aria-label="At a glance">
+    <a class="ov-card" href="business.html">
+      <span class="ov-card-label">Revenue</span>
+      <span class="ov-card-val" id="ovRev">–</span>
+      <span class="ov-card-sub" id="ovRevSub">this month</span>
+    </a>
+    <a class="ov-card" href="finance.html">
+      <span class="ov-card-label">Net worth</span>
+      <span class="ov-card-val" id="ovNw">–</span>
+      <span class="ov-card-sub" id="ovNwSub">all accounts</span>
+    </a>
+    <a class="ov-card" href="winner.html">
+      <span class="ov-card-label">Goals</span>
+      <span class="ov-card-val" id="ovGoals">–</span>
+      <span class="ov-card-sub" id="ovGoalsSub">this month</span>
+    </a>
+    <a class="ov-card" href="track.html">
+      <span class="ov-card-label">Focus week</span>
+      <span class="ov-card-val" id="ovWeek">0m</span>
+      <span class="ov-card-sub">last 7 days</span>
+    </a>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+  // =============================================================
+  // Overview: one glance at the day and the numbers that matter.
+  // READ ONLY. This page never writes a synced key. Every number is
+  // computed from the same localStorage keys, with the same rules, as
+  // the page that owns it:
+  //   day score, habits, sleep  daily:YYYY-MM-DD  (daily.html)
+  //   focus today / week        toggl:day:*, toggl:running  (track.html)
+  //   net worth                 nw:bank|stocks|crypto|other, CHF base  (finance.html)
+  //   revenue                   biz:cache + /api/idoklad-invoices  (business.html)
+  //   goals                     ww:goals, horizon "month"  (winner.html)
+  // The only keys it writes are local, unsynced ones: biz:cache (the same
+  // cache Business keeps, same shape) and ov:rate (the CHF to CZK rate).
+  // =============================================================
+  const TZ = 'Europe/Prague';
+  const $ = (id) => document.getElementById(id);
+  function read(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }
+
+  // ---- dates (Prague calendar day, as daily.html and track.html) ----
+  function dayKeyOf(ms) {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms));
+  }
+  function todayKey() { return dayKeyOf(Date.now()); }
+  function shiftKey(key, days) {
+    const [y, m, d] = key.split('-').map(Number);
+    const dt = new Date(y, m - 1, d); dt.setDate(dt.getDate() + days);
+    return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+  }
+
+  // ---- formatting ----
+  function fmtKc(n) {
+    const v = Math.round(Number(n) || 0), s = String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (v < 0 ? '-' : '') + 'CZK\u00a0' + s;
+  }
+  function fmtDur(sec) {
+    const mins = Math.round(Math.max(0, sec) / 60), h = Math.floor(mins / 60), m = mins % 60;
+    return h > 0 ? h + 'h ' + String(m).padStart(2, '0') + 'm' : m + 'm';
+  }
+  // Shrink a big number until it fits its card instead of clipping it.
+  function fit(el) {
+    el.style.fontSize = '';
+    let size = parseFloat(getComputedStyle(el).fontSize) || 24;
+    while (el.scrollWidth > el.clientWidth && size > 13) { size -= 1; el.style.fontSize = size + 'px'; }
+  }
+
+  // ---- Daily: DISCIPLINED30 score and sleep (daily.html) ----
+  const D30_GOAL = 10;
+  const D30_HABITS = [
+    { key: 'plan', timed: false }, { key: 'meditate', timed: true }, { key: 'workout', timed: true },
+    { key: 'deep', timed: true }, { key: 'study', timed: true }
+  ];
+  function d30HabitDone(h, data) {
+    return h.timed ? (Number(data[h.key]) || 0) >= D30_GOAL : !!data[h.key];
+  }
+  function getDay(key) { const v = read('daily:' + key, {}); return v && typeof v === 'object' ? v : {}; }
+  function sleepMinutes(bed, wake) {
+    if (!bed || !wake) return null;
+    const [bh, bm] = bed.split(':').map(Number);
+    const [wh, wm] = wake.split(':').map(Number);
+    let mins = (wh * 60 + wm) - (bh * 60 + bm);
+    if (mins <= 0) mins += 24 * 60;
+    return isFinite(mins) ? mins : null;
+  }
+
+  // ---- Track: focus time (track.html totalsFor, plus the running timer) ----
+  function getSessions(key) { const a = read('toggl:day:' + key, []); return Array.isArray(a) ? a : []; }
+  function focusSeconds(keys) {
+    let total = 0;
+    keys.forEach((k) => getSessions(k).forEach((s) => { total += Number(s.sec) || 0; }));
+    const run = read('toggl:running', null);
+    if (run && run.startedAt && keys.indexOf(dayKeyOf(run.startedAt)) !== -1) {
+      total += Math.max(0, (Date.now() - run.startedAt) / 1000);
+    }
+    return total;
+  }
+
+  function renderDay() {
+    const today = todayKey();
+    $('ovDate').textContent = new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'long', month: 'short', day: 'numeric' }).format(new Date());
+    const day = getDay(today), d30 = (day.d30 && typeof day.d30 === 'object') ? day.d30 : {};
+    const done = D30_HABITS.filter((h) => d30HabitDone(h, d30)).length;
+    const pct = Math.round(done / D30_HABITS.length * 100);
+    $('ovPct').innerHTML = pct + '<small>%</small>';
+    const C = 2 * Math.PI * 52;
+    $('ovRingBar').setAttribute('stroke-dashoffset', String(C * (1 - pct / 100)));
+    $('ovRingBar').style.opacity = pct === 0 ? '0' : '1';
+    $('ovHabits').textContent = done + '/' + D30_HABITS.length;
+    const sm = sleepMinutes(day.bedTime, day.wakeTime);
+    $('ovSleep').textContent = sm == null ? '–' : (Math.floor(sm / 60) + 'h ' + String(sm % 60).padStart(2, '0') + 'm');
+    $('ovFocus').textContent = fmtDur(focusSeconds([today]));
+    const week = []; for (let i = 0; i < 7; i++) week.push(shiftKey(today, -i));
+    $('ovWeek').textContent = fmtDur(focusSeconds(week));
+  }
+
+  // ---- Winner: this month's goals (winner.html, horizon "month") ----
+  function renderGoals() {
+    const raw = read('ww:goals', []);
+    const goals = Array.isArray(raw) ? raw.filter((x) => x && typeof x === 'object' && x.id) : [];
+    const month = goals.filter((g) => (g.horizon || 'year') === 'month');
+    const el = $('ovGoals');
+    if (!month.length) { el.textContent = 'None set'; el.classList.add('ov-muted'); $('ovGoalsSub').textContent = 'this month'; return; }
+    el.classList.remove('ov-muted');
+    const done = month.filter((g) => g.done).length;
+    el.textContent = done + '/' + month.length;
+    $('ovGoalsSub').textContent = done === month.length ? 'all done this month' : 'done this month';
+  }
+
+  // ---- Finance: net worth (finance.html renderAllNetWorth) ----
+  // Amounts are stored in CHF; Finance converts with open.er-api.com rates.
+  const NW_CATS = ['bank', 'stocks', 'crypto', 'other'];
+  let czkRate = (function () { const r = read('ov:rate', null); return r && r.czk > 0 ? r.czk : null; })();
+  function renderNetWorth() {
+    let grandCHF = 0, any = false;
+    NW_CATS.forEach((c) => {
+      const items = read('nw:' + c, []);
+      if (Array.isArray(items)) items.forEach((it) => { any = true; grandCHF += Number(it && it.amount) || 0; });
+    });
+    const el = $('ovNw');
+    if (!any) { el.textContent = '–'; $('ovNwSub').textContent = 'no accounts yet'; return; }
+    if (!czkRate) { el.textContent = '–'; $('ovNwSub').textContent = 'loading rate'; return; }
+    el.textContent = fmtKc(grandCHF * czkRate);
+    $('ovNwSub').textContent = 'all accounts';
+    fit(el);
+  }
+  async function loadRate() {
+    try {
+      const res = await fetch('https://open.er-api.com/v6/latest/CHF');
+      const data = await res.json();
+      if (data && data.rates && data.rates.CZK > 0) {
+        czkRate = data.rates.CZK;
+        try { localStorage.setItem('ov:rate', JSON.stringify({ czk: czkRate, at: Date.now() })); } catch (e) {}
+        renderNetWorth();
+      }
+    } catch (e) {}
+  }
+
+  // ---- Business: revenue this month (business.html norm + biz:cache) ----
+  const CACHE_KEY = 'biz:cache', PW_KEY = 'dash:key';
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const nowYm = () => { const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1); };
+  function invAmount(iv) { return Number(iv.totalHc != null ? iv.totalHc : (iv.total != null ? iv.total : 0)) || 0; }
+  function storedPw() { try { return localStorage.getItem(PW_KEY) || ''; } catch (e) { return ''; } }
+  let revLocked = false;
+  function renderRevenue() {
+    const el = $('ovRev'), sub = $('ovRevSub');
+    el.classList.remove('note');
+    if (!storedPw() || revLocked) {
+      el.textContent = 'Open Business once'; el.classList.add('note');
+      sub.textContent = 'to unlock invoices';
+      return;
+    }
+    const c = read(CACHE_KEY, null);
+    if (!c || !Array.isArray(c.invoices)) { el.textContent = '–'; sub.textContent = 'loading'; return; }
+    const ym = nowYm();
+    const list = c.invoices.filter((iv) => String(iv.issued || '').slice(0, 7) === ym);
+    el.textContent = fmtKc(list.reduce((a, iv) => a + invAmount(iv), 0));
+    sub.textContent = 'this month · ' + list.length + (list.length === 1 ? ' invoice' : ' invoices');
+    fit(el);
+  }
+  async function loadRevenue() {
+    const pw = storedPw();
+    if (!pw) return;
+    try {
+      const r = await fetch('/api/idoklad-invoices', { cache: 'no-store', headers: { 'x-dash-key': encodeURIComponent(pw) } });
+      const d = await r.json();
+      if (d.error === 'locked' || d.error === 'locked_unset') { revLocked = true; renderRevenue(); return; }
+      if (!d.ok) return;
+      revLocked = false;
+      try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), partial: !!d.partial, invoices: d.invoices || [] })); } catch (e) {}
+      renderRevenue();
+    } catch (e) { /* offline or a local preview: the cached figure stays */ }
+  }
+
+  function renderAll() { renderDay(); renderGoals(); renderNetWorth(); renderRevenue(); }
+  renderAll();
+  loadRate();
+  loadRevenue();
+  // A running timer keeps counting; the day also rolls over at midnight.
+  setInterval(renderDay, 30000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') renderAll(); });
+  window.addEventListener('resize', () => { fit($('ovNw')); fit($('ovRev')); });
+
+  // ---- cloud sync: pull only, one instance per owning page's row ----
+  // Each config matches its owning page exactly, so the merge is the same
+  // one that page would run. Nothing here writes to these keys.
+  document.addEventListener('DOMContentLoaded', function () {
+    if (typeof initCloudSync !== 'function') return;
+    initCloudSync({ appKey: 'daily', syncedPrefixes: ['daily:', 'd30:'], onApplied: renderDay });
+    initCloudSync({ appKey: 'track', syncedPrefixes: ['toggl:'], onApplied: renderDay });
+    initCloudSync({
+      appKey: 'finance',
+      syncedKeys: ['subs', 'wishlist', 'incoming_orders', 'nw_currency', 'nw:activity', 'nw:history'],
+      syncedPrefixes: ['nw:'],
+      onApplied: renderNetWorth
+    });
+    initCloudSync({ appKey: 'winner', syncedPrefixes: ['ww:'], onApplied: renderGoals });
+  });
+})();
+</script>
+</body>
+</html>

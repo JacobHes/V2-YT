@@ -6,6 +6,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#121316">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="hh-touch-icon.png">
 <title>Dashboard</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -224,6 +226,24 @@ body::after {
 
   <!-- The hub in four life areas, two by two. -->
   <div class="areas">
+
+    <section class="area area-full" aria-labelledby="area-now">
+      <h2 class="area-title" id="area-now">Now</h2>
+      <div class="bento">
+        <a class="tile" href="today.html">
+          <div class="tile-top"><span class="tile-num">now</span></div>
+          <div class="tile-spacer"></div>
+          <h2 class="tile-title">Today</h2>
+          <div class="tile-foot"><span class="tile-sub">Habits, timer, end day</span><span class="tile-arrow">→</span></div>
+        </a>
+        <a class="tile" href="overview.html">
+          <div class="tile-top"><span class="tile-num">now</span></div>
+          <div class="tile-spacer"></div>
+          <h2 class="tile-title">Overview</h2>
+          <div class="tile-foot"><span class="tile-sub">Day score and your numbers</span><span class="tile-arrow">→</span></div>
+        </a>
+      </div>
+    </section>
 
     <section class="area area-full" aria-labelledby="area-vision">
       <h2 class="area-title" id="area-vision">Vision</h2>
