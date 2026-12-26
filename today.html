@@ -87,7 +87,7 @@
 
   <div class="label">Timer</div>
   <div class="tiles" id="tiles"></div>
-  <p class="note">Tap to start, tap again to stop. Work, study, meditation and gym minutes tick your habits by themselves.</p>
+  <p class="note">Tap to start, tap again to stop. 10 minutes ticks the habit by itself. Other projects live on the <a href="track.html" style="color:inherit">Timer page</a>.</p>
 
   <section class="checkin" id="checkin" hidden aria-live="polite"></section>
   <button class="btn" type="button" id="endDay">End day</button>
@@ -162,7 +162,11 @@
     const run = T.getRunning(), key = T.todayKey();
     const totals = T.totalsFor([key]).map;
     const box = document.getElementById('tiles'); box.innerHTML = '';
-    const projects = T.getProjects();
+    // Only the projects that feed a habit (Work, Studying, Meditation, Gym).
+    // The rest stay on the Timer page; a timer started there still shows in the Stop bar.
+    const all = T.getProjects();
+    const linked = all.filter(function (p) { return p.map && p.map.d30; });
+    const projects = linked.length ? linked : all;
     if (!projects.length) { box.append(el('p', 'note', 'Loading your projects…')); }
     projects.forEach(function (p) {
       const on = !!(run && run.projectId === p.id);
